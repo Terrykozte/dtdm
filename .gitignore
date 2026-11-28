@@ -6,8 +6,8 @@ keys-backup.*
 *.crt
 *.csr
 *.env
-!.env.example
 *.env.*
+!.env.example
 credentials*
 proxy/certs/
 
