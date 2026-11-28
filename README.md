@@ -166,13 +166,46 @@ docker compose ps
 
 ---
 
+## 🔄 CI/CD & Auto-Configuration Pipeline
+
+MyMiniCloud includes a complete **GitFlow CI/CD & automated provisioning** workflow (`ci/ci-cd.yml`, `scripts/auto-configure.sh`, `scripts/healthcheck.sh`, and `.github/dependabot.yml`):
+
+```mermaid
+flowchart LR
+    Push["🔀 Git Push / PR<br/>(develop → main)"] --> Val["🧪 1. Lint & Validate<br/>Python · JSON · YAML · Compose"]
+    Val --> Build["🐳 2. Docker Buildx<br/>Build & Smoke-Test Images"]
+    Build --> Hub["📦 3. Docker Hub<br/>Push :latest & :sha"]
+    Hub --> Deploy["☁️ 4. AWS EC2 Auto-Deploy<br/>scripts/auto-configure.sh"]
+    Deploy --> Verify["✅ 5. Post-Deploy Verify<br/>14 HTTPS + 11 Internal Checks"]
+```
+
+### Automated Operations Commands
+```bash
+# Validate Python, JSON, YAML, Shell scripts & Docker Compose
+make validate
+
+# Zero-touch server provisioning, DB migration, TLS & zero-downtime Nginx reload
+make auto-config
+
+# Run full 14-endpoint HTTPS + 11-service internal healthcheck
+make healthcheck
+```
+
+---
+
 ## 📁 Repository Structure
 
 ```text
 .
 ├── .github/
 │   ├── ISSUE_TEMPLATE/             # Bug report & feature request templates
-│   └── PULL_REQUEST_TEMPLATE.md    # Standard PR checklist
+│   ├── PULL_REQUEST_TEMPLATE.md    # Standard PR checklist
+│   └── dependabot.yml              # Weekly automated Docker, pip & Actions dependency updates
+├── ci/
+│   └── ci-cd.yml                   # 4-stage GitHub Actions CI/CD pipeline (Validate → Build → Publish → EC2 Deploy)
+├── scripts/
+│   ├── auto-configure.sh           # Zero-touch EC2 provisioning, DB migration, TLS renewal & Nginx reload
+│   └── healthcheck.sh              # Post-deploy HTTPS TLS 1.3 & 11-service cloud-net verifier
 ├── app/                            # Flask REST API, CRUD UI, OIDC verifier & Bind9 UDP client
 ├── auth/                           # Keycloak realm exports (realm_52300262, realm_sv001)
 ├── db/                             # MariaDB init scripts, schema migration & CRUD SQL demo
