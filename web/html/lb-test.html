@@ -12,8 +12,11 @@
       <a class="logo" href="/"><span class="dot"></span><span class="grad">MyMiniCloud</span></a>
       <nav class="nav">
         <a href="/">Trang chủ</a>
+        <a href="/students.html">Quản lý SV</a>
         <a href="/blog/">Blog</a>
         <a href="/lb-test.html" class="active">LB Test</a>
+        <a href="/api/#verify">Kiểm thử 9 Server</a>
+        <a href="/shop/" target="_blank" rel="noopener">VeganGlow</a>
       </nav>
     </div>
   </header>
@@ -41,8 +44,8 @@
 
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Request #</th><th>Máy chủ phục vụ</th></tr></thead>
-          <tbody id="result"><tr><td colspan="2" class="muted">Chưa có dữ liệu – hãy bấm “Gửi 10 request”.</td></tr></tbody>
+          <thead><tr><th>Request #</th><th>Máy chủ phục vụ (Container)</th><th>Header <code>X-Upstream</code> (IP nội bộ)</th></tr></thead>
+          <tbody id="result"><tr><td colspan="3" class="muted">Chưa có dữ liệu – hãy bấm “Gửi 10 request”.</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -84,17 +87,18 @@
         tbody.innerHTML = '';
         var counts = {};
         for (var i = 1; i <= 10; i++) {
-          var name;
+          var name, upstream = 'Trực tiếp (không qua Gateway)';
           try {
             var r = await fetch('/whoami?ts=' + Date.now() + i, { cache: 'no-store' });
             if (!r.ok) throw new Error('HTTP ' + r.status);
             name = (await r.text()).trim() || 'không xác định';
+            upstream = r.headers.get('X-Upstream') || upstream;
           } catch (e) {
             name = 'lỗi: ' + e.message;
           }
           counts[name] = (counts[name] || 0) + 1;
           var tr = document.createElement('tr');
-          tr.innerHTML = '<td>' + i + '</td><td class="' + cls(name) + '">' + esc(name) + '</td>';
+          tr.innerHTML = '<td>' + i + '</td><td class="' + cls(name) + '">' + esc(name) + '</td><td><code>' + esc(upstream) + '</code></td>';
           tbody.appendChild(tr);
           renderCounts(counts);
         }
