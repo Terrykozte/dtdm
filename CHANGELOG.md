@@ -4,6 +4,16 @@ All notable changes to **MyMiniCloud** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [2.2.0] - 2026-11-29
+
+### Security & Production Hardening
+- **Nginx OWASP Security Hardening (`proxy/nginx.conf`):** Fixed `add_header` inheritance so HSTS (`max-age=31536000; includeSubDomains`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `Permissions-Policy` are present on all HTTPS routes including `/`; enabled `server_tokens off`, gzip compression, and `limit_req_zone` rate limiting (`api_limit` & `auth_limit`).
+- **Gunicorn Production WSGI & Non-Root Container (`app/Dockerfile`):** Replaced Flask dev server with multi-worker `gunicorn` running under non-root `appuser` with built-in container `HEALTHCHECK`.
+- **RBAC Write-Guard & Compliance Audit Trail (`app/app.py`):** Added `REQUIRE_AUTH_FOR_WRITE` flag enforcing Keycloak RS256 Bearer JWT on all mutating CRUD routes in production, strict `CORS_ALLOWED_ORIGINS` whitelist, and persistent `studentdb.audit_logs` (`GET /audit-logs`). Fixed regex escape `DeprecationWarning` for zero-warning test runs.
+- **Container Healthchecks & Alerting (`docker-compose.yml`, `monitor/alerts.yml`):** Added healthchecks across core services and 5 Prometheus alerting rules (`ServiceTargetDown`, `HighCpuUsage`, `HighMemoryUsage`, `LowDiskSpace`, `WebClusterDegraded`).
+- **1-Click Customer Installer (`scripts/install.sh`):** Interactive commercial deployment script generating 24-char cryptographic credentials (`chmod 600 .env`), issuing Let's Encrypt TLS, launching hardened prod compose, and installing nightly backup + monthly SSL renewal cron jobs.
+- **Expanded Tests & YAML Issue Forms:** 29 passing `pytest` tests (`-W error::DeprecationWarning`) and modern GitHub `.yml` Issue Forms.
+
 ## [2.1.0] - 2026-11-29
 
 ### Added

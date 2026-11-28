@@ -1,7 +1,6 @@
 """Automated unit and API integration tests for MyMiniCloud Application Backend."""
 import os
 import sys
-import struct
 
 import pytest
 
@@ -32,6 +31,7 @@ def test_index_json_spec(client):
     assert "GET /health" in data["endpoints"]
     assert "GET /dns-check (?host=app-backend.cloud.local)" in data["endpoints"]
     assert "GET /docs" in data["endpoints"]
+    assert "GET /audit-logs" in data["endpoints"]
 
 
 def test_index_html_console(client):
@@ -81,6 +81,33 @@ def test_oidc_token_rejects_unknown_realm(client):
     assert res.status_code == 400
 
 
+@pytest.mark.parametrize(
+    "method,path,body",
+    [
+        ("POST", "/students-db", {"student_id": "SV999", "fullname": "Auth Test"}),
+        ("PUT", "/students-db/1", {"fullname": "Updated Name"}),
+        ("DELETE", "/students-db/1", None),
+        ("POST", "/students-db/bulk-delete", {"ids": [1]}),
+        ("POST", "/students-db/import", [{"student_id": "SV998", "fullname": "Bulk"}]),
+        ("POST", "/students-db/reset-demo", {}),
+    ],
+)
+def test_write_endpoints_enforce_jwt_in_production_mode(client, monkeypatch, method, path, body):
+    monkeypatch.setenv("REQUIRE_AUTH_FOR_WRITE", "true")
+    res = client.open(path, method=method, json=body)
+    assert res.status_code == 401
+    assert "Missing Bearer token" in res.get_json()["error"]
+
+
+def test_strict_cors_origin_whitelist(client, monkeypatch):
+    monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "https://18-140-70-14.sslip.io")
+    r_ok = client.get("/hello", headers={"Origin": "https://18-140-70-14.sslip.io"})
+    assert r_ok.headers.get("Access-Control-Allow-Origin") == "https://18-140-70-14.sslip.io"
+
+    r_bad = client.get("/hello", headers={"Origin": "https://evil.example.com"})
+    assert "Access-Control-Allow-Origin" not in r_bad.headers
+
+
 # --------------------------------------------------------- Payload Validation
 def test_validate_student_payload_valid():
     payload = {
@@ -122,7 +149,8 @@ def test_validate_student_payload_errors(bad_payload, expected_substr):
     assert expected_substr in err
 
 
-def test_create_student_endpoint_validation_400(client):
+def test_create_student_endpoint_validation_400(client, monkeypatch):
+    monkeypatch.setenv("REQUIRE_AUTH_FOR_WRITE", "false")
     res = client.post("/students-db", json={"student_id": "INVALID SPACE", "fullname": "Test"})
     assert res.status_code == 400
     assert "error" in res.get_json()
@@ -171,7 +199,6 @@ def test_csv_response_has_utf8_bom():
 
 # ----------------------------------------------------------- DNS Name Decoder
 def test_dns_decode_name_standard_and_pointer():
-    # Wire encoding for "minio.cloud.local" + pointer to "cloud.local"
     packet = b"\x05minio\x05cloud\x05local\x00\x03web\xc0\x06"
     name1, next_off = backend._dns_decode_name(packet, 0)
     assert name1 == "minio.cloud.local"

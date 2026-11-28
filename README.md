@@ -7,7 +7,8 @@
 **Production-grade, self-hosted private cloud platform orchestrating 9 core cloud server layers (12 Docker containers) behind Let's Encrypt HTTPS TLS 1.3, Round-Robin Load Balancing, MariaDB 11 Student CRUD, Keycloak 26 OIDC SSO, MinIO S3, Bind9 Internal DNS, Prometheus, Grafana, OpenAPI Swagger & VeganGlow Next.js 16 — deployed live on AWS EC2 at ~90% lower cost than equivalent managed cloud services.**
 
 [![Production Status](https://img.shields.io/badge/Status-Live%20Production-10b981?style=flat&logo=statuspage&logoColor=white)](https://18-140-70-14.sslip.io/api/#verify)
-[![Tests](https://img.shields.io/badge/Tests-22%20Pytest%20Passing-22c55e?style=flat&logo=pytest&logoColor=white)](tests/test_app.py)
+[![Tests](https://img.shields.io/badge/Tests-29%20Pytest%20Passing-22c55e?style=flat&logo=pytest&logoColor=white)](tests/test_app.py)
+[![Security](https://img.shields.io/badge/Security-OWASP%20Headers%20%2B%20Gunicorn%20Non--Root-0284c7?style=flat&logo=owasp&logoColor=white)](SECURITY.md)
 [![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0.3%20Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](https://18-140-70-14.sslip.io/api/docs)
 [![HTTPS TLS 1.3](https://img.shields.io/badge/HTTPS-Let's%20Encrypt%20TLS%201.3-059669?logo=letsencrypt&logoColor=white)](https://18-140-70-14.sslip.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)

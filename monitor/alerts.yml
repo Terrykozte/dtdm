@@ -1,0 +1,47 @@
+groups:
+  - name: myminicloud_infrastructure_alerts
+    rules:
+      - alert: ServiceTargetDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target {{ $labels.job }} ({{ $labels.instance }}) is DOWN"
+          description: "Prometheus failed to scrape {{ $labels.instance }} for more than 1 minute."
+
+      - alert: HighCpuUsage
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m]))) > 85
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU load on {{ $labels.instance }}"
+          description: "CPU utilization has exceeded 85% for 3 minutes."
+
+      - alert: HighMemoryUsage
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 88
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Memory usage above 88% on {{ $labels.instance }}"
+          description: "Available host memory is critically low (OOM risk)."
+
+      - alert: LowDiskSpace
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/etc/hosts"} / node_filesystem_size_bytes{mountpoint="/etc/hosts"}) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk usage above 85% on host root volume"
+          description: "Root filesystem capacity is below 15% free."
+
+      - alert: WebClusterDegraded
+        expr: sum(web_frontend_up) < 2
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Web Load-Balanced Cluster Degraded"
+          description: "Fewer than 2 web-frontend replicas are healthy behind Nginx Round-Robin LB."

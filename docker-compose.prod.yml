@@ -34,6 +34,8 @@ services:
     ports: !reset []
     environment:
       DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      REQUIRE_AUTH_FOR_WRITE: "true"
+      CORS_ALLOWED_ORIGINS: "https://${DOMAIN:-18-140-70-14.sslip.io}"
     mem_limit: 256m
     logging: *prod-logging
 
