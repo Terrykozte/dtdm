@@ -69,5 +69,18 @@ INSERT INTO students(student_id, fullname, dob, gender, major, class_name, gpa, 
 SELECT 'SV005', 'Hoàng Minh Khang', '2004-09-10', 'Nam', 'Cloud Computing', '24CC01', 2.95, 'sv005@student.cloud.local', '0956789012', 'Bảo lưu', 'Tạm bảo lưu 1 học kỳ để thực tập'
 WHERE NOT EXISTS (SELECT 1 FROM students WHERE student_id = 'SV005');
 
-GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER ON studentdb.* TO 'appuser'@'%';
+-- Tao bang compliance audit_logs cho toan bo thao tac CRUD (least-privilege DML cho appuser)
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  actor VARCHAR(80) NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  target_id VARCHAR(64) DEFAULT '',
+  ip_address VARCHAR(64) DEFAULT '',
+  detail VARCHAR(255) DEFAULT '',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_audit_created_at (created_at),
+  INDEX idx_audit_actor (actor)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON studentdb.* TO 'appuser'@'%';
 FLUSH PRIVILEGES;

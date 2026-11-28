@@ -31,6 +31,15 @@ if [[ -z "${DOMAIN}" ]]; then
   exit 1
 fi
 
+# Verify Docker Compose v2 (required by docker-compose.prod.yml !reset directives)
+if ! docker compose version >/dev/null 2>&1; then
+  echo "ERROR: Docker Compose v2 ('docker compose') is required for production mode." >&2
+  echo "Install via: sudo apt-get update && sudo apt-get install -y docker-compose-plugin" >&2
+  exit 1
+fi
+
+chmod +x "${ROOT_DIR}"/scripts/*.sh "${ROOT_DIR}"/db/init/*.sh 2>/dev/null || true
+
 # 1. Generate cryptographically strong secrets into .env (chmod 600)
 if [[ ! -f .env ]]; then
   DB_ROOT_PASS="$(gen_secret)"
@@ -43,7 +52,7 @@ if [[ ! -f .env ]]; then
 DOMAIN=${DOMAIN}
 DOCKERHUB_USER=terrykozte
 REQUIRE_AUTH_FOR_WRITE=true
-CORS_ALLOWED_ORIGINS=https://${DOMAIN}
+CORS_ALLOWED_ORIGINS=https://${DOMAIN},https://api.${DOMAIN},https://veganglow.${DOMAIN}
 
 MARIADB_ROOT_PASSWORD=${DB_ROOT_PASS}
 DB_HOST=relational-database-server
@@ -70,6 +79,13 @@ else
   echo "[INFO] Existing .env found — preserving current credentials"
 fi
 
+# 1b. Update Nginx virtual host domain if installing on a custom domain
+if [[ "${DOMAIN}" != "18-140-70-14.sslip.io" ]] && grep -q "18-140-70-14.sslip.io" "${ROOT_DIR}/proxy/nginx.conf"; then
+  cp "${ROOT_DIR}/proxy/nginx.conf" "${ROOT_DIR}/proxy/nginx.conf.bak"
+  sed -i "s|18-140-70-14\.sslip\.io|${DOMAIN}|g" "${ROOT_DIR}/proxy/nginx.conf"
+  echo "[OK] Configured proxy/nginx.conf for custom domain: ${DOMAIN} (backup: proxy/nginx.conf.bak)"
+fi
+
 # 2. Issue Let's Encrypt SAN certificate for all 8 service subdomains
 mkdir -p "${ROOT_DIR}/proxy/certs"
 if [[ ! -f "${ROOT_DIR}/proxy/certs/live/${DOMAIN}/fullchain.pem" ]]; then
@@ -90,15 +106,15 @@ fi
 # 3. Launch hardened production stack (ports 80 & 443 only)
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 
-# 4. Install automated daily backup (02:00 UTC) & monthly SSL renewal (1st 03:00 UTC)
+# 4. Install automated daily backup (02:00 UTC) & safe weekly SSL renewal (Sun 03:00 UTC)
 cat > /etc/cron.d/myminicloud-ops << CRONEOF
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
 0 2 * * * root ${ROOT_DIR}/scripts/backup.sh >> /var/log/myminicloud-backup.log 2>&1
-0 3 1 * * root docker run --rm -v ${ROOT_DIR}/proxy/certs:/etc/letsencrypt certbot/certbot renew --quiet && docker exec api-gateway-proxy-server nginx -s reload >> /var/log/myminicloud-ssl.log 2>&1
+0 3 * * 0 root ${ROOT_DIR}/scripts/renew-ssl.sh >> /var/log/myminicloud-ssl.log 2>&1
 CRONEOF
 chmod 644 /etc/cron.d/myminicloud-ops
-echo "[OK] Installed nightly backup & monthly SSL auto-renewal cron jobs"
+echo "[OK] Installed nightly backup & safe weekly SSL auto-renewal cron jobs"
 
 # 5. Post-install health verification
 DOMAIN="${DOMAIN}" "${ROOT_DIR}/scripts/healthcheck.sh"

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: MyMiniCloud REST API
-  version: 2.1.0
+  version: 2.2.0
   description: |
     Production REST API for **MyMiniCloud** — 9-Server Cloud Infrastructure Stack running on Docker & AWS EC2.
     Includes MariaDB 11 Student Management CRUD, Keycloak OIDC RS256 protected endpoints, Bind9 UDP DNS resolution, and end-to-end 9-server health diagnostics.

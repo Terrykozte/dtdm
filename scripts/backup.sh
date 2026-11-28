@@ -8,6 +8,13 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ -f "${ROOT_DIR}/.env" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "${ROOT_DIR}/.env"
+  set +a
+fi
+
 BACKUP_DIR="${BACKUP_DIR:-${ROOT_DIR}/backups}"
 RETENTION_DAYS="${RETENTION_DAYS:-14}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -39,11 +46,13 @@ if [[ -d "${ROOT_DIR}/storage/data" ]]; then
   echo "[OK] MinIO S3 data archived"
 fi
 
-# 4. Package compressed archive + SHA256 checksum
+# 4. Package compressed archive + SHA256 checksum (restrict archive permissions)
 tar -czf "${ARCHIVE}" -C "${BACKUP_DIR}" "myminicloud-${STAMP}"
+chmod 600 "${ARCHIVE}"
 sha256sum "${ARCHIVE}" > "${ARCHIVE}.sha256"
+chmod 644 "${ARCHIVE}.sha256"
 rm -rf "${STAGE_DIR}"
-echo "[OK] Archive created: ${ARCHIVE} ($(du -h "${ARCHIVE}" | cut -f1))"
+echo "[OK] Archive created: ${ARCHIVE} ($(du -h "${ARCHIVE}" | cut -f1), mode 600)"
 
 # 5. Optional off-site sync to AWS S3
 if [[ -n "${S3_BACKUP_BUCKET:-}" ]] && command -v aws >/dev/null 2>&1; then

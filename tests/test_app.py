@@ -197,6 +197,65 @@ def test_csv_response_has_utf8_bom():
     assert "52300262" in text
 
 
+# ----------------------------------------------------------- Audit Logs (DML)
+def test_audit_logs_least_privilege_select_and_limit_clamp(client, monkeypatch):
+    executed = []
+
+    class FakeCursor:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def execute(self, sql, params=None):
+            executed.append((sql.strip(), params))
+        def fetchall(self):
+            return [{"id": 1, "actor": "sv01", "action": "CREATE", "target_id": "7", "ip_address": "127.0.0.1", "detail": "student_id=SV007", "created_at": "2026-11-29T00:00:00"}]
+
+    class FakeConn:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def cursor(self):
+            return FakeCursor()
+
+    monkeypatch.setattr(backend, "db_conn", lambda database=backend.DB_NAME: FakeConn())
+    res = client.get("/audit-logs?limit=9999")
+    assert res.status_code == 200
+    data = res.get_json()
+    assert len(data) == 1
+    assert data[0]["actor"] == "sv01"
+    # Verify no DDL CREATE TABLE was issued when table already exists (least-privilege DML)
+    assert len(executed) == 1
+    assert executed[0][0].startswith("SELECT ")
+    assert executed[0][1] == (200,)
+
+
+def test_audit_logs_missing_table_graceful_empty(client, monkeypatch):
+    class FakeCursor:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def execute(self, sql, params=None):
+            if sql.strip().startswith("SELECT"):
+                raise backend.pymysql.err.ProgrammingError(1146, "Table 'studentdb.audit_logs' doesn't exist")
+            raise backend.pymysql.err.OperationalError(1142, "CREATE command denied")
+
+    class FakeConn:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def cursor(self):
+            return FakeCursor()
+
+    monkeypatch.setattr(backend, "db_conn", lambda database=backend.DB_NAME: FakeConn())
+    res = client.get("/audit-logs?limit=invalid")
+    assert res.status_code == 200
+    assert res.get_json() == []
+
+
 # ----------------------------------------------------------- DNS Name Decoder
 def test_dns_decode_name_standard_and_pointer():
     packet = b"\x05minio\x05cloud\x05local\x00\x03web\xc0\x06"

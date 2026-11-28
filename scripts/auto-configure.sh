@@ -23,12 +23,19 @@ log() { printf '\033[1;36m[AUTO-CONFIG]\033[0m %s\n' "$*"; }
 ok()  { printf '\033[1;32m[OK]\033[0m %s\n' "$*"; }
 warn(){ printf '\033[1;33m[WARN]\033[0m %s\n' "$*"; }
 
-# 1. Ensure .env exists from template
+# 1. Ensure .env exists from template & load credentials safely
 cd "${ROOT_DIR}"
 if [[ ! -f .env && -f .env.example ]]; then
   cp .env.example .env
   ok "Created .env from .env.example"
 fi
+if [[ -f .env ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source .env
+  set +a
+fi
+DB_ROOT_PASS="${MARIADB_ROOT_PASSWORD:-root}"
 
 # 2. Detect Docker Compose command (v2 plugin or v1 binary)
 if docker compose version >/dev/null 2>&1; then
@@ -93,23 +100,28 @@ fi
 # 7. Apply idempotent MariaDB schema migration
 if docker ps --format '{{.Names}}' | grep -qx "relational-database-server" && [[ -f "${ROOT_DIR}/db/migrate_students.sql" ]]; then
   log "Applying idempotent MariaDB migration..."
-  docker exec -i relational-database-server mariadb -uroot -proot studentdb < "${ROOT_DIR}/db/migrate_students.sql" || warn "Migration already applied or skipped"
+  docker exec -i relational-database-server mariadb -uroot -p"${DB_ROOT_PASS}" studentdb < "${ROOT_DIR}/db/migrate_students.sql" || warn "Migration already applied or skipped"
 fi
 
-# 8. Zero-downtime Nginx syntax test & reload
+# 8. Refresh Nginx API Gateway (re-binds inode after git reset) & verify syntax
 if docker ps --format '{{.Names}}' | grep -qx "api-gateway-proxy-server"; then
-  log "Validating and reloading Nginx API Gateway..."
+  log "Restarting and verifying Nginx API Gateway..."
+  docker restart api-gateway-proxy-server >/dev/null
   docker exec api-gateway-proxy-server nginx -t
-  docker exec api-gateway-proxy-server nginx -s reload
-  ok "Nginx Gateway reloaded with zero downtime"
+  ok "Nginx Gateway restarted and verified"
 fi
 
-# 9. Configure automated monthly Let's Encrypt renewal cron if certs exist
+# 9. Configure automated backup & safe Let's Encrypt renewal cron if certs exist
 if [[ -f "${CERT_PATH}" && -w /etc/cron.d ]]; then
-  cat > /etc/cron.d/myminicloud-cert-renew << CRONEOF
-0 3 1 * * root docker run --rm -v ${ROOT_DIR}/proxy/certs:/etc/letsencrypt certbot/certbot renew --quiet && docker exec api-gateway-proxy-server nginx -s reload
+  chmod +x "${ROOT_DIR}/scripts/renew-ssl.sh" "${ROOT_DIR}/scripts/backup.sh" || true
+  cat > /etc/cron.d/myminicloud-ops << CRONEOF
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+0 2 * * * root ${ROOT_DIR}/scripts/backup.sh >> /var/log/myminicloud-backup.log 2>&1
+0 3 * * 0 root ${ROOT_DIR}/scripts/renew-ssl.sh >> /var/log/myminicloud-ssl.log 2>&1
 CRONEOF
-  ok "Installed automated Let's Encrypt renewal cron job"
+  chmod 644 /etc/cron.d/myminicloud-ops
+  ok "Installed automated daily backup & safe weekly SSL renewal cron jobs"
 fi
 
 ok "Auto-configuration complete! Run ./scripts/healthcheck.sh to verify all services."

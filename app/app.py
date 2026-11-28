@@ -95,9 +95,6 @@ def cors_preflight(subpath=None):
 
 
 # -------------------------------------------- Write Auth Guard & Audit Log ---
-_AUDIT_TABLE_READY = False
-
-
 def verify_bearer_token():
     """Verify RS256 Bearer JWT against Keycloak JWKS. Returns (claims, err_response)."""
     auth = request.headers.get("Authorization", "")
@@ -141,31 +138,42 @@ def require_write_auth():
     return "demo-user", None
 
 
+_AUDIT_TABLE_DDL = """
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  actor VARCHAR(80) NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  target_id VARCHAR(64) DEFAULT '',
+  ip_address VARCHAR(64) DEFAULT '',
+  detail VARCHAR(255) DEFAULT '',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_audit_created_at (created_at),
+  INDEX idx_audit_actor (actor)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+"""
+
+
 def write_audit_log(conn, actor, action, target_id="", detail=""):
-    """Persist compliance audit trail into studentdb.audit_logs (best-effort, non-blocking)."""
-    global _AUDIT_TABLE_READY
+    """Persist compliance audit trail into studentdb.audit_logs (works with least-privilege DML)."""
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()[:64]
+    params = (str(actor)[:80], str(action)[:40], str(target_id)[:64], ip, str(detail)[:255])
     try:
         with conn.cursor() as cur:
-            if not _AUDIT_TABLE_READY:
+            try:
                 cur.execute(
-                    """
-                    CREATE TABLE IF NOT EXISTS audit_logs (
-                      id INT AUTO_INCREMENT PRIMARY KEY,
-                      actor VARCHAR(80) NOT NULL,
-                      action VARCHAR(40) NOT NULL,
-                      target_id VARCHAR(64) DEFAULT '',
-                      ip_address VARCHAR(64) DEFAULT '',
-                      detail VARCHAR(255) DEFAULT '',
-                      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-                    """
+                    "INSERT INTO audit_logs(actor, action, target_id, ip_address, detail) VALUES (%s, %s, %s, %s, %s)",
+                    params,
                 )
-                _AUDIT_TABLE_READY = True
-            ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()[:64]
-            cur.execute(
-                "INSERT INTO audit_logs(actor, action, target_id, ip_address, detail) VALUES (%s, %s, %s, %s, %s)",
-                (str(actor)[:80], str(action)[:40], str(target_id)[:64], ip, str(detail)[:255]),
-            )
+            except pymysql.err.ProgrammingError as pe:
+                # Error 1146: Table doesn't exist yet — try creating if user has DDL privilege
+                if pe.args and pe.args[0] == 1146:
+                    cur.execute(_AUDIT_TABLE_DDL)
+                    cur.execute(
+                        "INSERT INTO audit_logs(actor, action, target_id, ip_address, detail) VALUES (%s, %s, %s, %s, %s)",
+                        params,
+                    )
+                else:
+                    raise
     except Exception:
         pass
 
@@ -2314,7 +2322,7 @@ def openapi_spec():
         "openapi: 3.0.3\n"
         "info:\n"
         "  title: MyMiniCloud REST API\n"
-        "  version: 2.1.0\n"
+        "  version: 2.2.0\n"
         "paths:\n"
         "  /health:\n    get:\n      summary: Health status\n      responses:\n        '200': { description: OK }\n"
         "  /students-db:\n    get:\n      summary: List students\n      responses:\n        '200': { description: OK }\n"
@@ -2409,21 +2417,21 @@ def audit_logs_list():
         limit = 50
     try:
         with db_conn() as conn, conn.cursor() as cur:
-            cur.execute(
-                """
-                CREATE TABLE IF NOT EXISTS audit_logs (
-                  id INT AUTO_INCREMENT PRIMARY KEY,
-                  actor VARCHAR(80) NOT NULL,
-                  action VARCHAR(40) NOT NULL,
-                  target_id VARCHAR(64) DEFAULT '',
-                  ip_address VARCHAR(64) DEFAULT '',
-                  detail VARCHAR(255) DEFAULT '',
-                  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-                """
-            )
-            cur.execute("SELECT id, actor, action, target_id, ip_address, detail, created_at FROM audit_logs ORDER BY id DESC LIMIT %s", (limit,))
-            rows = [serialize(r) for r in cur.fetchall()]
+            try:
+                cur.execute(
+                    "SELECT id, actor, action, target_id, ip_address, detail, created_at FROM audit_logs ORDER BY id DESC LIMIT %s",
+                    (limit,),
+                )
+                rows = [serialize(r) for r in cur.fetchall()]
+            except pymysql.err.ProgrammingError as pe:
+                if pe.args and pe.args[0] == 1146:
+                    try:
+                        cur.execute(_AUDIT_TABLE_DDL)
+                    except Exception:
+                        pass
+                    rows = []
+                else:
+                    raise
         return jsonify(rows)
     except Exception as e:
         return jsonify(error=f"Database error: {e}"), 500

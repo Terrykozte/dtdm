@@ -7,7 +7,7 @@
 **Production-grade, self-hosted private cloud platform orchestrating 9 core cloud server layers (12 Docker containers) behind Let's Encrypt HTTPS TLS 1.3, Round-Robin Load Balancing, MariaDB 11 Student CRUD, Keycloak 26 OIDC SSO, MinIO S3, Bind9 Internal DNS, Prometheus, Grafana, OpenAPI Swagger & VeganGlow Next.js 16 — deployed live on AWS EC2 at ~90% lower cost than equivalent managed cloud services.**
 
 [![Production Status](https://img.shields.io/badge/Status-Live%20Production-10b981?style=flat&logo=statuspage&logoColor=white)](https://18-140-70-14.sslip.io/api/#verify)
-[![Tests](https://img.shields.io/badge/Tests-29%20Pytest%20Passing-22c55e?style=flat&logo=pytest&logoColor=white)](tests/test_app.py)
+[![Tests](https://img.shields.io/badge/Tests-31%20Pytest%20Passing-22c55e?style=flat&logo=pytest&logoColor=white)](tests/test_app.py)
 [![Security](https://img.shields.io/badge/Security-OWASP%20Headers%20%2B%20Gunicorn%20Non--Root-0284c7?style=flat&logo=owasp&logoColor=white)](SECURITY.md)
 [![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0.3%20Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](https://18-140-70-14.sslip.io/api/docs)
 [![HTTPS TLS 1.3](https://img.shields.io/badge/HTTPS-Let's%20Encrypt%20TLS%201.3-059669?logo=letsencrypt&logoColor=white)](https://18-140-70-14.sslip.io/)
@@ -139,7 +139,7 @@ All endpoints run behind trusted **Let's Encrypt TLS 1.3** certificates on `18.1
 | **1** | **Web Frontend** | `web-frontend-server` | `10.10.10.10` | `80` / `8080` | Nginx Alpine (Portal, Blog, Student SPA) |
 | **1b** | *Web Replica (LB)* | `web-frontend-server2` | `10.10.10.11` | `80` / `8082` | Nginx Alpine (Round-Robin peer) |
 | **1c** | *E-Commerce App* | `veganglow-web` | `10.10.10.12` | `3000` / `3001` | Next.js 16 (`terrykozte/veganglow:latest`) |
-| **2** | **Application Backend** | `application-backend-server` | `10.10.10.20` | `8081` / `8085` | Python 3.11 + Flask + PyMySQL + python-jose |
+| **2** | **Application Backend** | `application-backend-server` | `10.10.10.20` | `8081` / `8085` | Python 3.11 + Gunicorn WSGI (Non-Root) + Flask + PyMySQL + python-jose |
 | **3** | **Relational Database** | `relational-database-server` | `10.10.10.30` | `3306` / `3306` | MariaDB 11 (`studentdb`, `minicloud`) |
 | **4** | **Identity / Auth (IAM)** | `authentication-identity-server` | `10.10.10.40` | `8080` / `8081` | Keycloak 26 (OIDC, RS256 JWT) |
 | **5** | **Object Storage (S3)** | `object-storage-server` | `10.10.10.50` | `9000,9001` | MinIO S3 API & Web Console |
@@ -155,33 +155,36 @@ All endpoints run behind trusted **Let's Encrypt TLS 1.3** certificates on `18.1
 
 ```mermaid
 flowchart LR
-    Push["🔀 GitFlow Push / PR<br/>(develop → main)"] --> Test["🧪 1. Lint & Pytest<br/>22 Unit/API Tests · JSON · YAML"]
-    Test --> Build["🐳 2. Docker Buildx<br/>Build & Smoke-Test Images"]
+    Push["🔀 GitFlow Push / PR<br/>(develop → main)"] --> Test["🧪 1. Lint & Pytest<br/>31 Tests (0 Warnings) · JSON · YAML"]
+    Test --> Build["🐳 2. Docker Buildx<br/>Build & Non-Root Smoke-Test"]
     Build --> Hub["📦 3. Docker Hub<br/>Publish :latest & :sha"]
     Hub --> Deploy["☁️ 4. AWS EC2 Deploy<br/>scripts/auto-configure.sh"]
-    Deploy --> Verify["✅ 5. Healthcheck<br/>14 HTTPS + 11 Internal Checks"]
+    Deploy --> Verify["✅ 5. Healthcheck<br/>16 HTTPS + 11 Internal Checks"]
 ```
 
-### Operational Commands (`Makefile`)
+### Operational Commands (`Makefile` & 1-Click Installer)
 ```bash
+# 1-Click Commercial / Production Installer (generates 24-char secrets, TLS, cron)
+sudo ./scripts/install.sh
+
 # Development mode (exposes service ports locally)
 cp .env.example .env
 make up
 
-# Production hardened mode (closes internal ports, enforces .env secrets & resource caps)
+# Production hardened mode (closes internal ports, enforces JWT writes & resource caps)
 make up-prod
 
-# Run automated unit & API tests (pytest)
+# Run automated unit & API tests (pytest — strict zero-warning mode)
 pip install -r app/requirements.txt -r requirements-dev.txt
 make test
 
-# Zero-touch server auto-configuration (DB migration, TLS renewal cron, zero-downtime Nginx reload)
+# Zero-touch server auto-configuration (DB migration, TLS renewal cron, Nginx verification)
 make auto-config
 
-# Run full 14-endpoint HTTPS + 11-service internal healthcheck
+# Run full 16-endpoint HTTPS + 11-service internal healthcheck (27 checks)
 make healthcheck
 
-# Create compressed SHA256-verified backup (MariaDB + MinIO + Keycloak + configs)
+# Create compressed SHA256-verified backup (MariaDB + MinIO + Keycloak + configs, chmod 600)
 make backup
 # Restore from backup archive:
 ./scripts/restore.sh backups/myminicloud-YYYYMMDDTHHMMSSZ.tar.gz
@@ -208,16 +211,18 @@ make backup
 │   ├── assets/social-preview.jpg   # 1280x640 GitHub Social Preview banner
 │   └── screenshots/                # Live production HTTPS screenshots
 ├── grafana/                        # Provisioned Prometheus datasource & system-health dashboard
-├── monitor/                        # Prometheus scrape config (node, web1, web2, minio, prometheus)
-├── proxy/                          # Nginx TLS 1.3 API Gateway, 8 SNI virtual hosts & Round-Robin LB
+├── monitor/                        # Prometheus scrape config & 5 alerting rules (alerts.yml)
+├── proxy/                          # Hardened OWASP Nginx TLS 1.3 Gateway, 8 SNI hosts & LB
 ├── scripts/
+│   ├── install.sh                  # 1-Click Commercial Installer (random secrets, TLS, prod stack)
 │   ├── auto-configure.sh           # Zero-touch EC2 provisioning, DB migration & Nginx reload
-│   ├── healthcheck.sh              # Post-deploy 14 HTTPS + 11 cloud-net internal verifier
-│   ├── backup.sh                   # Automated MariaDB + MinIO + configs backup with SHA256 & S3 sync
+│   ├── healthcheck.sh              # Post-deploy 16 HTTPS + 11 cloud-net internal verifier
+│   ├── renew-ssl.sh                # Safe expiry-checked Let's Encrypt renewal with EXIT trap
+│   ├── backup.sh                   # Automated MariaDB + MinIO + configs backup (SHA256, mode 600)
 │   └── restore.sh                  # One-command disaster recovery restore
 ├── storage/                        # MinIO S3 seed assets & automated boto3 bucket initializer
 ├── tests/
-│   └── test_app.py                 # 22 automated pytest unit & Flask API integration tests
+│   └── test_app.py                 # 31 automated pytest tests (0 deprecation warnings)
 ├── web/                            # Nginx static frontend, 3-post blog, LB tester & Student SPA
 ├── docker-compose.yml              # 12-container orchestration on static subnet 10.10.10.0/24
 ├── docker-compose.prod.yml         # Hardened production override (closed ports, resource limits, logs)
