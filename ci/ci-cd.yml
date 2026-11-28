@@ -29,17 +29,20 @@ jobs:
           python -m py_compile app/app.py
           python -m py_compile storage/seed/init_minio.py
 
-      - name: Run Automated Unit & API Test Suite (pytest)
+      - name: Run Automated Unit & API Test Suite (pytest — zero warnings)
         run: |
           pip install --quiet -r app/requirements.txt -r requirements-dev.txt
-          pytest -v
+          pytest -v -W error::DeprecationWarning
 
-      - name: Validate Shell Scripts (auto-configure, healthcheck, backup, restore)
+      - name: Validate Shell Scripts (all ops & DB init scripts)
         run: |
           bash -n scripts/auto-configure.sh
           bash -n scripts/healthcheck.sh
           bash -n scripts/backup.sh
           bash -n scripts/restore.sh
+          bash -n scripts/install.sh
+          bash -n scripts/renew-ssl.sh
+          sh -n db/init/003_sync_appuser.sh
 
       - name: Validate JSON Configurations (Students, Keycloak Realms, Grafana)
         run: |
@@ -56,7 +59,7 @@ jobs:
               print(f"[OK] {path}")
           EOF
 
-      - name: Validate YAML, DNS Zone & Nginx Config Presence
+      - name: Validate YAML, OpenAPI, Alert Rules, DNS Zone & Nginx Config
         run: |
           pip install --quiet pyyaml
           python - << 'EOF'
@@ -64,8 +67,14 @@ jobs:
           for path in [
               "docker-compose.yml",
               "monitor/prometheus.yml",
+              "monitor/alerts.yml",
+              "docs/openapi.yaml",
+              "app/openapi.yaml",
               "grafana/provisioning/datasources/prometheus.yml",
               "grafana/provisioning/dashboards/dashboards.yml",
+              ".github/ISSUE_TEMPLATE/bug_report.yml",
+              ".github/ISSUE_TEMPLATE/feature_request.yml",
+              ".github/ISSUE_TEMPLATE/config.yml",
           ]:
               with open(path, encoding="utf-8") as f:
                   yaml.safe_load(f)
@@ -109,9 +118,9 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Smoke-Test Built Flask App Container
+      - name: Smoke-Test Built Gunicorn Non-Root Backend Container
         run: |
-          docker run --rm terrykozte/myminicloud-app:ci python -c "import app; print('Flask routes:', len(app.app.url_map._rules))"
+          docker run --rm terrykozte/myminicloud-app:ci sh -c 'test "$(id -u)" -ne 0 && gunicorn --version && python -c "import app; print(\"Flask routes:\", len(app.app.url_map._rules))"'
 
   publish-dockerhub:
     name: 3. Publish Images to Docker Hub

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: MyMiniCloud REST API
-  version: 2.1.0
+  version: 2.2.0
   description: |
     Production REST API for **MyMiniCloud** — 9-Server Cloud Infrastructure Stack running on Docker & AWS EC2.
     Includes MariaDB 11 Student Management CRUD, Keycloak OIDC RS256 protected endpoints, Bind9 UDP DNS resolution, and end-to-end 9-server health diagnostics.
@@ -104,6 +104,17 @@ paths:
       responses:
         "200":
           description: Aggregated 11-check cloud-net health report
+  /audit-logs:
+    get:
+      tags: [Security]
+      summary: Retrieve compliance audit trail of all student CRUD mutations
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 200 }
+      responses:
+        "200":
+          description: Ordered list of audit log entries (actor, action, target_id, ip_address, created_at)
   /oidc-token:
     post:
       tags: [Security]

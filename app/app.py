@@ -65,7 +65,15 @@ app.json.sort_keys = False
 # -------------------------------------------------------------------- CORS ---
 @app.after_request
 def add_cors_headers(response):
-    response.headers["Access-Control-Allow-Origin"] = "*"
+    allowed = os.getenv("CORS_ALLOWED_ORIGINS", "*").strip()
+    origin = request.headers.get("Origin", "")
+    if allowed == "*":
+        response.headers["Access-Control-Allow-Origin"] = "*"
+    else:
+        allowed_set = {o.strip() for o in allowed.split(",") if o.strip()}
+        if origin in allowed_set:
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Vary"] = "Origin"
     response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
     response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, X-Requested-With"
     return response
@@ -81,8 +89,93 @@ def add_cors_headers(response):
 @app.route("/secure", methods=["OPTIONS"])
 @app.route("/dns-check", methods=["OPTIONS"])
 @app.route("/system-check", methods=["OPTIONS"])
+@app.route("/audit-logs", methods=["OPTIONS"])
 def cors_preflight(subpath=None):
     return ("", 204)
+
+
+# -------------------------------------------- Write Auth Guard & Audit Log ---
+def verify_bearer_token():
+    """Verify RS256 Bearer JWT against Keycloak JWKS. Returns (claims, err_response)."""
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        return None, (jsonify(error="Missing Bearer token"), 401)
+    token = auth.split(" ", 1)[1]
+    try:
+        unverified_claims = jwt.get_unverified_claims(token)
+        iss = unverified_claims.get("iss", "")
+        token_realm = iss.rstrip("/").rsplit("/", 1)[-1] if "/realms/" in iss else REALM
+        if token_realm not in ALLOWED_REALMS:
+            return None, (jsonify(error=f"Invalid issuer realm: {iss}"), 401)
+        key = find_signing_key(token, token_realm)
+        payload = jwt.decode(
+            token,
+            key,
+            algorithms=["RS256"],
+            options={"verify_iss": False, "verify_aud": False},
+        )
+        payload["_realm"] = token_realm
+        payload["_issuer"] = iss
+        return payload, None
+    except requests.RequestException as e:
+        return None, (jsonify(error=f"Khong ket noi duoc Keycloak: {e}"), 503)
+    except Exception as e:
+        return None, (jsonify(error=str(e)), 401)
+
+
+def require_write_auth():
+    """Enforce OIDC JWT on mutating endpoints when REQUIRE_AUTH_FOR_WRITE=true."""
+    require_auth = os.getenv("REQUIRE_AUTH_FOR_WRITE", "false").strip().lower() in ("1", "true", "yes")
+    if require_auth:
+        claims, err_resp = verify_bearer_token()
+        if err_resp:
+            return None, err_resp
+        return claims.get("preferred_username") or "authenticated", None
+    if request.headers.get("Authorization", "").startswith("Bearer "):
+        claims, _ = verify_bearer_token()
+        if claims:
+            return claims.get("preferred_username") or "authenticated", None
+    return "demo-user", None
+
+
+_AUDIT_TABLE_DDL = """
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  actor VARCHAR(80) NOT NULL,
+  action VARCHAR(40) NOT NULL,
+  target_id VARCHAR(64) DEFAULT '',
+  ip_address VARCHAR(64) DEFAULT '',
+  detail VARCHAR(255) DEFAULT '',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_audit_created_at (created_at),
+  INDEX idx_audit_actor (actor)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+"""
+
+
+def write_audit_log(conn, actor, action, target_id="", detail=""):
+    """Persist compliance audit trail into studentdb.audit_logs (works with least-privilege DML)."""
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()[:64]
+    params = (str(actor)[:80], str(action)[:40], str(target_id)[:64], ip, str(detail)[:255])
+    try:
+        with conn.cursor() as cur:
+            try:
+                cur.execute(
+                    "INSERT INTO audit_logs(actor, action, target_id, ip_address, detail) VALUES (%s, %s, %s, %s, %s)",
+                    params,
+                )
+            except pymysql.err.ProgrammingError as pe:
+                # Error 1146: Table doesn't exist yet — try creating if user has DDL privilege
+                if pe.args and pe.args[0] == 1146:
+                    cur.execute(_AUDIT_TABLE_DDL)
+                    cur.execute(
+                        "INSERT INTO audit_logs(actor, action, target_id, ip_address, detail) VALUES (%s, %s, %s, %s, %s)",
+                        params,
+                    )
+                else:
+                    raise
+    except Exception:
+        pass
 
 
 # ------------------------------------------------------- Internal DNS (UDP) ---
@@ -1758,9 +1851,9 @@ def render_backend_dashboard_html():
 
 <script>
 (function() {{
-  const BASE = window.location.pathname.replace(/\/+$/, '');
+  const BASE = window.location.pathname.replace(/\\/+$/, '');
   const isHttps = window.location.protocol === 'https:';
-  const baseHost = window.location.hostname.replace(/^api\./, '') || 'localhost';
+  const baseHost = window.location.hostname.replace(/^api\\./, '') || 'localhost';
   const rootUrl = window.location.protocol + '//' + baseHost + '/';
   document.getElementById('lnk-portal').href = rootUrl;
   document.getElementById('lnk-crud').href = BASE + '/students-db';
@@ -2002,6 +2095,7 @@ def index():
             "POST /oidc-token",
             "GET /dns-check (?host=app-backend.cloud.local)",
             "GET /system-check",
+            "GET /audit-logs",
             "GET /student",
             "GET /notes",
             "GET /students-db (?q=&major=&status=&gender=&sort=&order=&page=&limit=&format=json|csv|html)",
@@ -2228,7 +2322,7 @@ def openapi_spec():
         "openapi: 3.0.3\n"
         "info:\n"
         "  title: MyMiniCloud REST API\n"
-        "  version: 2.1.0\n"
+        "  version: 2.2.0\n"
         "paths:\n"
         "  /health:\n    get:\n      summary: Health status\n      responses:\n        '200': { description: OK }\n"
         "  /students-db:\n    get:\n      summary: List students\n      responses:\n        '200': { description: OK }\n"
@@ -2302,35 +2396,45 @@ def hello():
 
 @app.get("/secure")
 def secure():
-    auth = request.headers.get("Authorization", "")
-    if not auth.startswith("Bearer "):
-        return jsonify(error="Missing Bearer token"), 401
-    token = auth.split(" ", 1)[1]
+    payload, err_resp = verify_bearer_token()
+    if err_resp:
+        return err_resp
+    return jsonify(
+        message="Secure resource OK",
+        preferred_username=payload.get("preferred_username"),
+        realm=payload.get("_realm"),
+        issuer=payload.get("_issuer"),
+        audience=payload.get("aud"),
+        expires_at=payload.get("exp"),
+    )
+
+
+@app.get("/audit-logs")
+def audit_logs_list():
     try:
-        unverified_claims = jwt.get_unverified_claims(token)
-        iss = unverified_claims.get("iss", "")
-        token_realm = iss.rstrip("/").rsplit("/", 1)[-1] if "/realms/" in iss else REALM
-        if token_realm not in ALLOWED_REALMS:
-            return jsonify(error=f"Invalid issuer realm: {iss}"), 401
-        key = find_signing_key(token, token_realm)
-        payload = jwt.decode(
-            token,
-            key,
-            algorithms=["RS256"],
-            options={"verify_iss": False, "verify_aud": False},
-        )
-        return jsonify(
-            message="Secure resource OK",
-            preferred_username=payload.get("preferred_username"),
-            realm=token_realm,
-            issuer=iss,
-            audience=payload.get("aud"),
-            expires_at=payload.get("exp"),
-        )
-    except requests.RequestException as e:
-        return jsonify(error=f"Khong ket noi duoc Keycloak: {e}"), 503
+        limit = max(1, min(200, int(request.args.get("limit", 50))))
+    except ValueError:
+        limit = 50
+    try:
+        with db_conn() as conn, conn.cursor() as cur:
+            try:
+                cur.execute(
+                    "SELECT id, actor, action, target_id, ip_address, detail, created_at FROM audit_logs ORDER BY id DESC LIMIT %s",
+                    (limit,),
+                )
+                rows = [serialize(r) for r in cur.fetchall()]
+            except pymysql.err.ProgrammingError as pe:
+                if pe.args and pe.args[0] == 1146:
+                    try:
+                        cur.execute(_AUDIT_TABLE_DDL)
+                    except Exception:
+                        pass
+                    rows = []
+                else:
+                    raise
+        return jsonify(rows)
     except Exception as e:
-        return jsonify(error=str(e)), 401
+        return jsonify(error=f"Database error: {e}"), 500
 
 
 @app.get("/student")
@@ -2510,6 +2614,9 @@ def students_db_get(sid):
 @app.post("/students-db")
 @app.post("/students-db/")
 def students_db_create():
+    actor, auth_err = require_write_auth()
+    if auth_err:
+        return auth_err
     d = request.get_json(force=True, silent=True)
     cleaned, err = validate_student_payload(d, is_create=True)
     if err:
@@ -2531,6 +2638,7 @@ def students_db_create():
                 new_id = cur.lastrowid
                 cur.execute(f"SELECT {', '.join(cols)} FROM students WHERE id=%s", (new_id,))
                 created = cur.fetchone()
+            write_audit_log(conn, actor, "CREATE", str(new_id), f"student_id={cleaned['student_id']}")
         return jsonify(
             message="Đã thêm sinh viên thành công",
             id=new_id,
@@ -2545,6 +2653,9 @@ def students_db_create():
 @app.put("/students-db/<int:sid>")
 @app.patch("/students-db/<int:sid>")
 def students_db_update(sid):
+    actor, auth_err = require_write_auth()
+    if auth_err:
+        return auth_err
     d = request.get_json(force=True, silent=True)
     cleaned, err = validate_student_payload(d, is_create=False)
     if err:
@@ -2575,6 +2686,7 @@ def students_db_update(sid):
                 cur.execute(f"UPDATE students SET {sets} WHERE id=%s", (*update_fields.values(), sid))
                 cur.execute(f"SELECT {', '.join(cols)} FROM students WHERE id=%s", (sid,))
                 updated = cur.fetchone()
+            write_audit_log(conn, actor, "UPDATE", str(sid), f"fields={','.join(sorted(update_fields))}")
 
         return jsonify(
             message="Đã cập nhật thông tin sinh viên thành công",
@@ -2589,11 +2701,16 @@ def students_db_update(sid):
 
 @app.delete("/students-db/<int:sid>")
 def students_db_delete(sid):
+    actor, auth_err = require_write_auth()
+    if auth_err:
+        return auth_err
     try:
-        with db_conn() as conn, conn.cursor() as cur:
-            n = cur.execute("DELETE FROM students WHERE id=%s", (sid,))
-        if n == 0:
-            return jsonify(error="Không tìm thấy sinh viên cần xóa"), 404
+        with db_conn() as conn:
+            with conn.cursor() as cur:
+                n = cur.execute("DELETE FROM students WHERE id=%s", (sid,))
+            if n == 0:
+                return jsonify(error="Không tìm thấy sinh viên cần xóa"), 404
+            write_audit_log(conn, actor, "DELETE", str(sid), "deleted single student")
         return jsonify(message="Đã xóa sinh viên thành công", id=sid)
     except Exception as e:
         return jsonify(error=f"Database error: {e}"), 500
@@ -2603,6 +2720,9 @@ def students_db_delete(sid):
 @app.delete("/students-db")
 @app.delete("/students-db/")
 def students_db_bulk_delete():
+    actor, auth_err = require_write_auth()
+    if auth_err:
+        return auth_err
     d = request.get_json(force=True, silent=True) or {}
     raw_ids = d.get("ids")
     if not isinstance(raw_ids, list) or not raw_ids:
@@ -2613,8 +2733,10 @@ def students_db_bulk_delete():
         return jsonify(error="Danh sách ID không hợp lệ"), 400
     try:
         placeholders = ", ".join(["%s"] * len(ids))
-        with db_conn() as conn, conn.cursor() as cur:
-            n = cur.execute(f"DELETE FROM students WHERE id IN ({placeholders})", ids)
+        with db_conn() as conn:
+            with conn.cursor() as cur:
+                n = cur.execute(f"DELETE FROM students WHERE id IN ({placeholders})", ids)
+            write_audit_log(conn, actor, "BULK_DELETE", ",".join(map(str, ids))[:64], f"deleted={n}")
         return jsonify(message=f"Đã xóa {n} sinh viên", deleted_count=n, ids=ids)
     except Exception as e:
         return jsonify(error=f"Database error: {e}"), 500
@@ -2622,6 +2744,9 @@ def students_db_bulk_delete():
 
 @app.post("/students-db/import")
 def students_db_import():
+    actor, auth_err = require_write_auth()
+    if auth_err:
+        return auth_err
     payload = request.get_json(force=True, silent=True)
     items = payload.get("students") if isinstance(payload, dict) else payload
     if not isinstance(items, list) or not items:
@@ -2649,6 +2774,7 @@ def students_db_import():
                         [cleaned[c] for c in insert_cols],
                     )
                     inserted += 1
+            write_audit_log(conn, actor, "IMPORT", f"count={inserted}", f"skipped={skipped}")
         return jsonify(
             message=f"Đã nhập {inserted} sinh viên (bỏ qua {skipped} mã trùng)",
             inserted=inserted,
@@ -2661,6 +2787,9 @@ def students_db_import():
 
 @app.post("/students-db/reset-demo")
 def students_db_reset_demo():
+    actor, auth_err = require_write_auth()
+    if auth_err:
+        return auth_err
     d = request.get_json(force=True, silent=True) or {}
     wipe = bool(d.get("wipe", False))
     inserted = 0
@@ -2683,6 +2812,7 @@ def students_db_reset_demo():
                     inserted += 1
                 cur.execute("SELECT COUNT(*) AS cnt FROM students")
                 total = cur.fetchone()["cnt"]
+            write_audit_log(conn, actor, "RESET_DEMO", f"wipe={wipe}", f"inserted={inserted},total={total}")
         msg = f"Đã bổ sung {inserted} sinh viên mẫu (tổng hiện tại: {total})" if inserted else f"Tất cả sinh viên mẫu đã có sẵn (tổng: {total})"
         return jsonify(message=msg, inserted=inserted, total=total)
     except Exception as e:

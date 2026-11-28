@@ -1,0 +1,47 @@
+name: 🐛 Bug Report
+description: Report a bug, outage, or configuration error in MyMiniCloud
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue. Please provide details below so it can be reproduced quickly.
+  - type: dropdown
+    id: service
+    attributes:
+      label: Affected Service
+      options:
+        - Nginx API Gateway / HTTPS TLS 1.3
+        - Web Frontend / Round-Robin LB
+        - Application Backend (Flask / Gunicorn)
+        - MariaDB 11 Database
+        - Keycloak 26 OIDC SSO
+        - MinIO Object Storage S3
+        - Bind9 Internal DNS
+        - Prometheus / Grafana Monitoring
+        - VeganGlow Next.js 16 Storefront
+        - CI/CD & Scripts (auto-configure / backup / install)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run `...`
+        2. Open `https://...`
+        3. Observe error
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Logs
+      render: shell

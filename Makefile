@@ -25,11 +25,12 @@ build:
 	docker build -t terrykozte/myminicloud-app:latest ./app
 
 test:
-	pytest -v
+	pytest -v -W error::DeprecationWarning
 
 validate:
 	python3 -m py_compile app/app.py storage/seed/init_minio.py
-	bash -n scripts/auto-configure.sh scripts/healthcheck.sh scripts/backup.sh scripts/restore.sh
+	bash -n scripts/auto-configure.sh scripts/healthcheck.sh scripts/backup.sh scripts/restore.sh scripts/install.sh scripts/renew-ssl.sh
+	sh -n db/init/003_sync_appuser.sh
 	python3 -c "import json, glob; [json.load(open(f, encoding='utf-8')) for f in ['app/students.json', 'grafana/dashboards/system-health.json'] + glob.glob('auth/*.json')]; print('JSON validation passed')"
 	$(COMPOSE) config -q && echo "Docker Compose config valid"
 

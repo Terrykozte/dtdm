@@ -24,6 +24,8 @@ HTTPS_URLS=(
   "https://${DOMAIN}/blog/"
   "https://${DOMAIN}/lb-test.html"
   "https://${DOMAIN}/api/health"
+  "https://${DOMAIN}/api/audit-logs"
+  "https://${DOMAIN}/api/docs"
   "https://${DOMAIN}/api/dns-check"
   "https://veganglow.${DOMAIN}/"
   "https://grafana.${DOMAIN}/api/health"
