@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Architecture & Deployment Q&A (Discussions)
+    url: https://github.com/Terrykozte/dtdm/discussions
+    about: Ask questions about deploying MyMiniCloud on AWS EC2, Docker Compose, or custom domains.
+  - name: 🔒 Security Vulnerability Report
+    url: https://github.com/Terrykozte/dtdm/security/policy
+    about: Please review SECURITY.md before reporting security vulnerabilities.

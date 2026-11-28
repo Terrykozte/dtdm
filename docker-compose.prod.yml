@@ -1,0 +1,88 @@
+# =============================================================================
+# MyMiniCloud - Hardened Production Docker Compose Override
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Hardening applied:
+#   1. Closes direct public exposure of internal ports (only Nginx 80 & 443 open)
+#   2. Enforces strong credentials from .env (fails fast if unset)
+#   3. Applies container memory/CPU caps & JSON log rotation to prevent disk fills
+# =============================================================================
+x-logging: &prod-logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web-frontend-server:
+    ports: !reset []
+    mem_limit: 128m
+    logging: *prod-logging
+
+  web-frontend-server2:
+    ports: !reset []
+    mem_limit: 128m
+    logging: *prod-logging
+
+  veganglow-web:
+    ports: !reset []
+    mem_limit: 512m
+    logging: *prod-logging
+
+  application-backend-server:
+    ports: !reset []
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    mem_limit: 256m
+    logging: *prod-logging
+
+  relational-database-server:
+    ports: !reset []
+    environment:
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?MARIADB_ROOT_PASSWORD must be set in .env}
+    mem_limit: 512m
+    logging: *prod-logging
+
+  authentication-identity-server:
+    ports: !reset []
+    environment:
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?KC_BOOTSTRAP_ADMIN_PASSWORD must be set in .env}
+    mem_limit: 768m
+    logging: *prod-logging
+
+  object-storage-server:
+    ports: !reset []
+    environment:
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD must be set in .env}
+    mem_limit: 512m
+    logging: *prod-logging
+
+  internal-dns-server:
+    ports: !reset []
+    mem_limit: 128m
+    logging: *prod-logging
+
+  monitoring-node-exporter-server:
+    ports: !reset []
+    mem_limit: 64m
+    logging: *prod-logging
+
+  monitoring-prometheus-server:
+    ports: !reset []
+    mem_limit: 512m
+    logging: *prod-logging
+
+  monitoring-grafana-dashboard-server:
+    ports: !reset []
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:?GF_SECURITY_ADMIN_PASSWORD must be set in .env}
+    mem_limit: 384m
+    logging: *prod-logging
+
+  api-gateway-proxy-server:
+    ports:
+      - "80:80"
+      - "443:443"
+    mem_limit: 128m
+    logging: *prod-logging

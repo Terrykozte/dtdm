@@ -1,0 +1,278 @@
+openapi: 3.0.3
+info:
+  title: MyMiniCloud REST API
+  version: 2.1.0
+  description: |
+    Production REST API for **MyMiniCloud** — 9-Server Cloud Infrastructure Stack running on Docker & AWS EC2.
+    Includes MariaDB 11 Student Management CRUD, Keycloak OIDC RS256 protected endpoints, Bind9 UDP DNS resolution, and end-to-end 9-server health diagnostics.
+  contact:
+    name: Pham Hoai Thuong
+    url: https://github.com/Terrykozte/dtdm
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://18-140-70-14.sslip.io/api
+    description: Production HTTPS API Gateway (Let's Encrypt TLS 1.3)
+  - url: https://api.18-140-70-14.sslip.io
+    description: Dedicated HTTPS API Subdomain
+  - url: http://localhost:8085
+    description: Local Docker Development Server
+
+tags:
+  - name: System
+    description: Health, diagnostics, DNS & 9-server verification
+  - name: Security
+    description: Keycloak OIDC RS256 authentication & protected resources
+  - name: Students
+    description: Full MariaDB 11 Student Management CRUD, analytics & import/export
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: RS256 JWT issued by Keycloak (`realm_52300262`, client `flask-app`)
+  schemas:
+    Student:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        student_id: { type: string, example: "52300262" }
+        fullname: { type: string, example: "Phạm Hoài Thương" }
+        dob: { type: string, format: date, example: "2004-01-01" }
+        gender: { type: string, enum: ["Nam", "Nữ", "Khác"], example: "Nam" }
+        major: { type: string, example: "Công nghệ thông tin" }
+        class_name: { type: string, example: "52300262-CNTT" }
+        gpa: { type: number, format: float, minimum: 0, maximum: 4, example: 3.9 }
+        email: { type: string, format: email, example: "52300262@student.tdtu.edu.vn" }
+        phone: { type: string, example: "0901234567" }
+        status:
+          type: string
+          enum: ["Đang học", "Bảo lưu", "Đã tốt nghiệp", "Cảnh báo học vụ"]
+          example: "Đang học"
+        notes: { type: string, example: "Sinh viên thực hiện đồ án MyMiniCloud" }
+    StudentInput:
+      type: object
+      required: [student_id, fullname]
+      properties:
+        student_id: { type: string, example: "52300999" }
+        fullname: { type: string, example: "Nguyễn Văn Demo" }
+        dob: { type: string, format: date, example: "2004-05-10" }
+        gender: { type: string, enum: ["Nam", "Nữ", "Khác"], default: "Nam" }
+        major: { type: string, example: "Cloud Computing" }
+        class_name: { type: string, example: "24CC01" }
+        gpa: { type: number, minimum: 0, maximum: 4, example: 3.75 }
+        email: { type: string, format: email, example: "demo@student.cloud.local" }
+        phone: { type: string, example: "0901234567" }
+        status: { type: string, enum: ["Đang học", "Bảo lưu", "Đã tốt nghiệp", "Cảnh báo học vụ"], default: "Đang học" }
+        notes: { type: string }
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: Backend & MariaDB health status
+      responses:
+        "200":
+          description: Service liveness and DB status
+  /hello:
+    get:
+      tags: [System]
+      summary: Basic backend liveness message
+      responses:
+        "200":
+          description: Greeting payload
+  /dns-check:
+    get:
+      tags: [System]
+      summary: Live RFC 1035 UDP DNS query against Bind9 internal DNS
+      parameters:
+        - name: host
+          in: query
+          required: false
+          schema: { type: string, example: "app-backend.cloud.local" }
+      responses:
+        "200":
+          description: Resolved A/CNAME records, TTL, and latency
+  /system-check:
+    get:
+      tags: [System]
+      summary: End-to-end verification across all 9 servers & 10 extensions
+      responses:
+        "200":
+          description: Aggregated 11-check cloud-net health report
+  /oidc-token:
+    post:
+      tags: [Security]
+      summary: Request RS256 Access Token from Keycloak
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                realm: { type: string, example: "realm_52300262" }
+                username: { type: string, example: "sv01" }
+                password: { type: string, example: "sv01@123" }
+      responses:
+        "200": { description: OIDC token response }
+        "401": { description: Invalid credentials }
+  /secure:
+    get:
+      tags: [Security]
+      summary: Protected endpoint verifying RS256 Bearer JWT via JWKS
+      security:
+        - BearerAuth: []
+      responses:
+        "200": { description: Decoded user claims }
+        "401": { description: Missing or invalid JWT token }
+  /student:
+    get:
+      tags: [Students]
+      summary: Static student list from students.json
+      parameters:
+        - name: format
+          in: query
+          schema: { type: string, enum: [json, html] }
+      responses:
+        "200": { description: JSON array or HTML table }
+  /notes:
+    get:
+      tags: [System]
+      summary: List records from MariaDB minicloud.notes
+      responses:
+        "200": { description: Notes array }
+  /students-db:
+    get:
+      tags: [Students]
+      summary: List, search, filter, sort, and paginate students from MariaDB
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: major
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: gender
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, default: id }
+        - name: order
+          in: query
+          schema: { type: string, enum: [asc, desc], default: asc }
+        - name: format
+          in: query
+          schema: { type: string, enum: [json, csv, html], default: json }
+      responses:
+        "200":
+          description: Student list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Student" }
+    post:
+      tags: [Students]
+      summary: Create a new student record in MariaDB
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StudentInput" }
+      responses:
+        "201": { description: Student created }
+        "400": { description: Validation error }
+        "409": { description: Duplicate student_id }
+  /students-db/stats:
+    get:
+      tags: [Students]
+      summary: Aggregated KPI statistics (total, active, average GPA, major distribution)
+      responses:
+        "200": { description: KPI statistics object }
+  /students-db/export:
+    get:
+      tags: [Students]
+      summary: Export student records as UTF-8 BOM CSV (Excel) or JSON
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string, enum: [csv, json], default: csv }
+      responses:
+        "200": { description: File attachment }
+  /students-db/{id}:
+    get:
+      tags: [Students]
+      summary: Fetch student details by numeric ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Student object }
+        "404": { description: Not found }
+    put:
+      tags: [Students]
+      summary: Update student record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StudentInput" }
+      responses:
+        "200": { description: Updated student }
+        "404": { description: Not found }
+    delete:
+      tags: [Students]
+      summary: Delete student record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200": { description: Deleted }
+        "404": { description: Not found }
+  /students-db/bulk-delete:
+    post:
+      tags: [Students]
+      summary: Batch delete multiple students by IDs
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids:
+                  type: array
+                  items: { type: integer }
+      responses:
+        "200": { description: Bulk delete count }
+  /students-db/import:
+    post:
+      tags: [Students]
+      summary: Batch import student records from JSON array
+      responses:
+        "201": { description: Import summary }
+  /students-db/reset-demo:
+    post:
+      tags: [Students]
+      summary: Restore missing default seed student records
+      responses:
+        "200": { description: Reset summary }

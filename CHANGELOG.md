@@ -4,6 +4,16 @@ All notable changes to **MyMiniCloud** are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-11-29
+
+### Added
+- **Automated Test Suite (`tests/test_app.py`):** 22 `pytest` unit and API integration tests covering payload validation, parameterized SQL safety, OIDC `401` protection, RFC 1035 DNS name decoding, CSV UTF-8 BOM export, and Swagger/OpenAPI endpoints.
+- **OpenAPI 3.0.3 & Swagger UI (`/api/docs` & `docs/openapi.yaml`):** Interactive REST API documentation served live behind HTTPS.
+- **Disaster Recovery (`scripts/backup.sh` & `scripts/restore.sh`):** Compressed MariaDB + MinIO + Keycloak backups with SHA256 checksums, 14-day retention, optional AWS S3 off-site sync, and 1-command restore.
+- **Hardened Production Compose (`docker-compose.prod.yml`):** Closes internal ports from public internet, enforces `.env` credentials, and adds memory caps & JSON log rotation.
+- **Commercial Architecture & Roadmap (`docs/ARCHITECTURE.md`, `ROADMAP.md`):** OIDC sequence diagram, self-hosted vs. managed cloud ROI cost table (~90% savings), and multi-stage roadmap.
+- **100% Community Health & Visual Showcase:** Added `CODE_OF_CONDUCT.md`, `.github/ISSUE_TEMPLATE/config.yml`, `1280x640` Social Preview banner, and live HTTPS production screenshots.
+
 ## [2.0.0] - 2026-11-29
 
 ### Added

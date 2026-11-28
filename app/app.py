@@ -1538,6 +1538,7 @@ def render_backend_dashboard_html():
         <a href="/" id="lnk-portal">🏠 Portal Chính</a>
         <a href="/students-db" id="lnk-crud" class="cta">🎓 Quản Lý Sinh Viên CRUD →</a>
         <a href="/student" id="lnk-stu">📄 Danh Sách JSON</a>
+        <a href="/docs" id="lnk-docs" target="_blank">📘 Swagger OpenAPI</a>
         <a href="?format=json" target="_blank">｛ ｝ API Spec JSON</a>
       </nav>
     </div>
@@ -1765,6 +1766,7 @@ def render_backend_dashboard_html():
   document.getElementById('lnk-crud').href = BASE + '/students-db';
   document.getElementById('lnk-crud2').href = BASE + '/students-db';
   document.getElementById('lnk-stu').href = BASE + '/student';
+  document.getElementById('lnk-docs').href = BASE + '/docs';
   document.getElementById('lnk-csv').href = BASE + '/students-db/export?type=csv';
 
   // Tab switch + URL hash deep-linking (#api, #oidc, #db, #dns, #verify)
@@ -1994,6 +1996,8 @@ def index():
         endpoints=[
             "GET /health",
             "GET /hello",
+            "GET /docs",
+            "GET /openapi.yaml",
             "GET /secure",
             "POST /oidc-token",
             "GET /dns-check (?host=app-backend.cloud.local)",
@@ -2205,6 +2209,73 @@ def system_check():
         duration_ms=round((time.perf_counter() - t_start) * 1000, 1),
         checked_at=datetime.now().strftime("%H:%M:%S %d/%m/%Y"),
         checks=checks,
+    )
+
+
+OPENAPI_PATHS = [
+    os.path.join(BASE_DIR, "openapi.yaml"),
+    os.path.join(os.path.dirname(BASE_DIR), "docs", "openapi.yaml"),
+]
+
+
+@app.get("/openapi.yaml")
+def openapi_spec():
+    for path in OPENAPI_PATHS:
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                return Response(f.read(), mimetype="application/yaml; charset=utf-8")
+    fallback = (
+        "openapi: 3.0.3\n"
+        "info:\n"
+        "  title: MyMiniCloud REST API\n"
+        "  version: 2.1.0\n"
+        "paths:\n"
+        "  /health:\n    get:\n      summary: Health status\n      responses:\n        '200': { description: OK }\n"
+        "  /students-db:\n    get:\n      summary: List students\n      responses:\n        '200': { description: OK }\n"
+    )
+    return Response(fallback, mimetype="application/yaml; charset=utf-8")
+
+
+@app.get("/docs")
+def swagger_ui():
+    return Response(
+        """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MyMiniCloud API – Swagger OpenAPI 3.0</title>
+  <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
+  <style>
+    body { margin: 0; background: #0f172a; }
+    .topbar-custom {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a 55%, #0f766e);
+      color: #f8fafc; padding: 14px 24px; font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    .topbar-custom a { color: #7dd3fc; text-decoration: none; font-weight: 700; margin-left: 14px; }
+    #swagger-ui { background: #ffffff; max-width: 1260px; margin: 20px auto; border-radius: 14px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  </style>
+</head>
+<body>
+  <div class="topbar-custom">
+    <div><strong>📘 MyMiniCloud REST API — OpenAPI 3.0.3 (Swagger UI)</strong></div>
+    <div>
+      <a href="./">← Backend Console</a>
+      <a href="./openapi.yaml" target="_blank">Download openapi.yaml</a>
+    </div>
+  </div>
+  <div id="swagger-ui"></div>
+  <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>
+    window.onload = function () {
+      var specUrl = window.location.pathname.replace(/\\/docs\\/?$/, '') + '/openapi.yaml';
+      SwaggerUIBundle({ url: specUrl, dom_id: '#swagger-ui', deepLinking: true, displayRequestDuration: true });
+    };
+  </script>
+</body>
+</html>""",
+        mimetype="text/html; charset=utf-8",
     )
 
 

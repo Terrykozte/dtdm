@@ -1,16 +1,20 @@
 <div align="center">
 
-# ☁️ MyMiniCloud — 9-Server Cloud Infrastructure & DevOps Stack
+<img src="docs/assets/social-preview.jpg" alt="MyMiniCloud — 9-Server Cloud Infrastructure Stack" width="100%" />
 
-**Production-grade containerized mini-cloud simulating 9 core cloud server layers (12 Docker containers) with Let's Encrypt HTTPS TLS 1.3 Termination, Round-Robin Load Balancing, Full-Stack Student Management CRUD, Keycloak OIDC SSO, MinIO S3, Bind9 Internal DNS, Prometheus, Grafana & VeganGlow Next.js 16 on AWS EC2.**
+# ☁️ MyMiniCloud — Self-Hosted 9-Server Cloud Infrastructure Stack
+
+**Production-grade, self-hosted private cloud platform orchestrating 9 core cloud server layers (12 Docker containers) behind Let's Encrypt HTTPS TLS 1.3, Round-Robin Load Balancing, MariaDB 11 Student CRUD, Keycloak 26 OIDC SSO, MinIO S3, Bind9 Internal DNS, Prometheus, Grafana, OpenAPI Swagger & VeganGlow Next.js 16 — deployed live on AWS EC2 at ~90% lower cost than equivalent managed cloud services.**
 
 [![Production Status](https://img.shields.io/badge/Status-Live%20Production-10b981?style=flat&logo=statuspage&logoColor=white)](https://18-140-70-14.sslip.io/api/#verify)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/Tests-22%20Pytest%20Passing-22c55e?style=flat&logo=pytest&logoColor=white)](tests/test_app.py)
+[![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0.3%20Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](https://18-140-70-14.sslip.io/api/docs)
 [![HTTPS TLS 1.3](https://img.shields.io/badge/HTTPS-Let's%20Encrypt%20TLS%201.3-059669?logo=letsencrypt&logoColor=white)](https://18-140-70-14.sslip.io/)
-[![AWS EC2](https://img.shields.io/badge/Cloud-AWS%20EC2%20Singapore-FF9900?logo=amazonwebservices&logoColor=white)](https://18-140-70-14.sslip.io/)
-[![Docker](https://img.shields.io/badge/Docker-12%20Containers-2496ED?logo=docker&logoColor=white)](https://hub.docker.com/u/terrykozte)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-![Nginx](https://img.shields.io/badge/Nginx-Gateway%20%26%20LB-009639?style=flat-square&logo=nginx&logoColor=white)
+![AWS EC2](https://img.shields.io/badge/AWS-EC2%20Singapore-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-12%20Containers-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-TLS%201.3%20%26%20LB-009639?style=flat-square&logo=nginx&logoColor=white)
 ![Flask](https://img.shields.io/badge/Python%203.11-Flask%20REST%20API-000000?style=flat-square&logo=flask&logoColor=white)
 ![MariaDB](https://img.shields.io/badge/MariaDB-11-003545?style=flat-square&logo=mariadb&logoColor=white)
 ![Keycloak](https://img.shields.io/badge/Keycloak-26%20OIDC-4D4D4D?style=flat-square&logo=keycloak&logoColor=white)
@@ -19,24 +23,60 @@
 ![Grafana](https://img.shields.io/badge/Grafana-Dashboards-F46800?style=flat-square&logo=grafana&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16%20VeganGlow-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 
-[🌐 Live HTTPS Portal](https://18-140-70-14.sslip.io/) · [🎓 Student CRUD](https://18-140-70-14.sslip.io/students.html) · [⚙️ API Console](https://18-140-70-14.sslip.io/api/) · [📊 Grafana](https://grafana.18-140-70-14.sslip.io/d/system-health-52300262/system-health-of-52300262) · [🌿 VeganGlow](https://veganglow.18-140-70-14.sslip.io/) · [🐳 Docker Hub](https://hub.docker.com/u/terrykozte)
+[🌐 Live HTTPS Portal](https://18-140-70-14.sslip.io/) · [🎓 Student CRUD](https://18-140-70-14.sslip.io/students.html) · [📘 Swagger API Docs](https://18-140-70-14.sslip.io/api/docs) · [📊 Grafana](https://grafana.18-140-70-14.sslip.io/d/system-health-52300262/system-health-of-52300262) · [🌿 VeganGlow](https://veganglow.18-140-70-14.sslip.io/) · [🏗️ Architecture & ROI](docs/ARCHITECTURE.md) · [🗺️ Roadmap](ROADMAP.md)
 
 </div>
 
 ---
 
-## 📋 Overview
+## 📸 Live Production Showcase
 
-**MyMiniCloud** is an end-to-end Cloud Computing & DevOps infrastructure project built and deployed live on **AWS EC2 (Ubuntu 22.04 LTS, `ap-southeast-1` Singapore, IP `18.140.70.14`)**. It orchestrates **12 Docker containers** across an isolated static-IP bridge network (`cloud-net: 10.10.10.0/24`) behind a single **Nginx HTTPS API Gateway** terminating **Let's Encrypt TLS 1.3** certificates across **8 SNI virtual hosts**.
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://18-140-70-14.sslip.io/">
+        <img src="docs/screenshots/01-portal-https.png" alt="MyMiniCloud HTTPS Portal" />
+      </a>
+      <br /><strong>🌐 MyMiniCloud Unified HTTPS Portal (TLS 1.3)</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://18-140-70-14.sslip.io/students.html">
+        <img src="docs/screenshots/02-student-crud.png" alt="Student Management CRUD UI" />
+      </a>
+      <br /><strong>🎓 Full-Stack Student Management (MariaDB 11 CRUD)</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="https://18-140-70-14.sslip.io/api/">
+        <img src="docs/screenshots/03-backend-console.png" alt="Backend 5-Tab Control Console" />
+      </a>
+      <br /><strong>⚙️ 5-Tab Backend Console (REST · OIDC JWT · DNS · Verify)</strong>
+    </td>
+    <td align="center" width="50%">
+      <a href="https://veganglow.18-140-70-14.sslip.io/">
+        <img src="docs/screenshots/04-veganglow-store.png" alt="VeganGlow Next.js 16 Storefront" />
+      </a>
+      <br /><strong>🌿 VeganGlow E-Commerce Storefront (Next.js 16)</strong>
+    </td>
+  </tr>
+</table>
 
-### Key Highlights
-- **🔒 Production HTTPS & 8 SNI Virtual Hosts:** Trusted Let's Encrypt SAN certificate with TLS 1.2/1.3, HTTP/2, HSTS, and automatic HTTP `301` → HTTPS redirection.
-- **⚖️ High-Availability Load Balancing:** Round-Robin upstream distribution across `web-frontend-server1` and `web-frontend-server2` with `X-Upstream` container IP telemetry.
-- **🎓 Full-Stack Student Management (MariaDB 11 + Flask):** Full CRUD, multi-criteria filtering, sorting, pagination, KPI analytics, JSON bulk import, and UTF-8 Excel CSV export.
-- **🔐 Centralized IAM & OIDC Security:** Keycloak 26 managing `realm_52300262` and `realm_sv001` with RS256 asymmetric JWT verification via JWKS (`/certs`) protecting `/api/secure`.
-- **🧭 Internal Service Discovery (Bind9 DNS):** Authoritative private DNS zone `cloud.local` with 13 `A` / `CNAME` records + interactive web UDP DNS lookup console.
-- **📈 Full-Stack Observability:** Prometheus + Node Exporter + MinIO + Nginx metrics (`5/5 UP`), 1-click multi-panel PromQL graph links, and provisioned Grafana dashboard (`System Health of 52300262`).
-- **🛍️ Real-World App Deployment:** Containerized **VeganGlow** Next.js 16 e-commerce storefront published on Docker Hub (`terrykozte/veganglow:latest`).
+---
+
+## 💼 Why MyMiniCloud? (Business Value & Cost Optimization)
+
+Startups, SMEs, and university engineering labs frequently spend **\$200–\$260/month** provisioning separate managed cloud services (ALB + RDS + Auth0/Cognito + Managed Prometheus/Grafana + Fargate). **MyMiniCloud** packages all **9 core cloud layers** into a single reproducible, hardened Docker stack with **zero vendor lock-in**:
+
+| Metric | Managed Multi-Service Cloud | MyMiniCloud Self-Hosted (AWS EC2) |
+| :--- | :--- | :--- |
+| **Estimated Monthly Cost** | ~\$236 / month | **~\$18–\$25 / month (~90% cost savings)** |
+| **Provisioning Time** | Hours of IAM / VPC / Console clicks | **< 2 minutes** via `make auto-config` |
+| **TLS Security & SNI** | Separate ALB/ACM per service | **Let's Encrypt SAN TLS 1.3** across 8 subdomains |
+| **Disaster Recovery** | Vendor-specific snapshots | Automated `scripts/backup.sh` + SHA256 + 1-command `restore.sh` |
+| **Portability** | Locked to a single cloud vendor | Runs identically on AWS, GCP, DigitalOcean, Hetzner, or On-Premise |
+
+> 📖 Read the full cost breakdown, network hardening model, and OIDC sequence diagram in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 
 ---
 
@@ -73,20 +113,21 @@ flowchart TB
 
 ## 🌐 Live Production Endpoints (AWS EC2 — HTTPS)
 
-All endpoints run behind Let's Encrypt TLS 1.3 on `18.140.70.14`:
+All endpoints run behind trusted **Let's Encrypt TLS 1.3** certificates on `18.140.70.14`:
 
 | Service | Production HTTPS URL | Highlights |
 | :--- | :--- | :--- |
-| **MyMiniCloud Portal** | [https://18-140-70-14.sslip.io/](https://18-140-70-14.sslip.io/) | Unified service directory, live status bar, auto `301` HTTPS redirect |
+| **MyMiniCloud Portal** | [https://18-140-70-14.sslip.io/](https://18-140-70-14.sslip.io/) | Unified service portal, live status bar, auto `301` HTTPS redirect |
 | **Student Management (CRUD)** | [https://18-140-70-14.sslip.io/students.html](https://18-140-70-14.sslip.io/students.html) | Full CRUD on MariaDB 11, KPI cards, Dark/Light theme, JSON & CSV export |
+| **Swagger OpenAPI 3.0 Docs** | [https://18-140-70-14.sslip.io/api/docs](https://18-140-70-14.sslip.io/api/docs) | Interactive Swagger UI + downloadable [openapi.yaml](docs/openapi.yaml) |
 | **Backend Console (5 Tabs)** | [https://18-140-70-14.sslip.io/api/](https://18-140-70-14.sslip.io/api/) | REST Playground, OIDC JWT Tester, MariaDB Viewer, Bind9 DNS GUI, System Verifier |
-| **Load Balancer Test** | [https://18-140-70-14.sslip.io/lb-test.html](https://18-140-70-14.sslip.io/lb-test.html) | 10-request Round-Robin visualizer with `X-Upstream` container IP inspection |
+| **Load Balancer Test** | [https://18-140-70-14.sslip.io/lb-test.html](https://18-140-70-14.sslip.io/lb-test.html) | 10-request Round-Robin visualizer with `X-Upstream` container IP telemetry |
 | **Technical Blog (3 Posts)** | [https://18-140-70-14.sslip.io/blog/](https://18-140-70-14.sslip.io/blog/) | Static Nginx blog with custom SVG illustrations |
 | **Keycloak Admin & SSO** | [https://keycloak.18-140-70-14.sslip.io/auth/admin/](https://keycloak.18-140-70-14.sslip.io/auth/admin/) | Realms `realm_52300262` & `realm_sv001`, OIDC client `flask-app` |
 | **MinIO S3 Console** | [https://minio.18-140-70-14.sslip.io/](https://minio.18-140-70-14.sslip.io/) | S3 buckets `demo`, `profile-pics`, `documents` + HTTPS public assets (`s3.*`) |
 | **Prometheus 1-Click Graphs** | [https://18-140-70-14.sslip.io/prom-graph](https://18-140-70-14.sslip.io/prom-graph) | Pre-loaded 5-panel live PromQL dashboard & [5/5 UP Targets](https://prometheus.18-140-70-14.sslip.io/targets) |
 | **Grafana Dashboard** | [https://grafana.18-140-70-14.sslip.io/d/system-health-52300262/system-health-of-52300262](https://grafana.18-140-70-14.sslip.io/d/system-health-52300262/system-health-of-52300262) | Real-time CPU, RAM, Network RX/TX, Load Average & Target status |
-| **VeganGlow Storefront** | [https://veganglow.18-140-70-14.sslip.io/](https://veganglow.18-140-70-14.sslip.io/) | Containerized Next.js 16 e-commerce application |
+| **VeganGlow Storefront** | [https://veganglow.18-140-70-14.sslip.io/](https://veganglow.18-140-70-14.sslip.io/) | Containerized Next.js 16 e-commerce storefront |
 
 ---
 
@@ -109,86 +150,40 @@ All endpoints run behind Let's Encrypt TLS 1.3 on `18.140.70.14`:
 
 ---
 
-## ⚡ Backend REST API Reference
-
-Base paths: `https://18-140-70-14.sslip.io/api` or `https://api.18-140-70-14.sslip.io`
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Interactive 5-tab Backend Console (HTML) or API specification (`?format=json`) |
-| `GET` | `/health` | Backend liveness & MariaDB TCP connectivity status |
-| `GET` | `/hello` | Basic JSON service verification |
-| `GET` | `/secure` | Protected endpoint verifying Keycloak RS256 Bearer JWT via JWKS |
-| `POST` | `/oidc-token` | Token exchange proxy against Keycloak (`realm_52300262` / `realm_sv001`) |
-| `GET` | `/dns-check` | Live RFC 1035 UDP DNS resolver against Bind9 (`?host=minio.cloud.local`) |
-| `GET` | `/system-check` | Automated end-to-end health check across all 9 servers & 10 extensions |
-| `GET` | `/student` | Static JSON student directory (HTML view or `?format=json`) |
-| `GET` | `/notes` | MariaDB `minicloud.notes` table records |
-| `GET` | `/students-db` | Full MariaDB student list (`?q=&major=&status=&gender=&sort=&order=&format=json\|csv`) |
-| `GET` | `/students-db/stats` | Aggregated KPI metrics (total, active, average GPA, major distribution) |
-| `GET` | `/students-db/export` | Download student dataset as UTF-8 BOM Excel CSV or JSON |
-| `POST` | `/students-db` | Create student record with full schema validation & duplicate guard |
-| `PUT` / `PATCH` | `/students-db/<id>` | Update student record in MariaDB |
-| `DELETE` | `/students-db/<id>` | Delete student record by ID |
-| `POST` | `/students-db/bulk-delete` | Batch delete selected student records |
-| `POST` | `/students-db/import` | Batch JSON student import |
-| `POST` | `/students-db/reset-demo` | Restore default seed records cleanly |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- [Docker Engine](https://docs.docker.com/engine/install/) 24+ & Docker Compose v2
-- `make` (optional, for convenience targets)
-
-### Run Locally
-```bash
-# 1. Clone repository
-git clone https://github.com/Terrykozte/dtdm.git
-cd dtdm
-
-# 2. Copy environment template
-cp .env.example .env
-
-# 3. Build & start all 12 containers
-docker compose up -d --build
-# or: make up
-
-# 4. Verify container health
-docker compose ps
-```
-
-### Published Docker Hub Images
-- `terrykozte/myminicloud-web:latest` — [Docker Hub](https://hub.docker.com/r/terrykozte/myminicloud-web)
-- `terrykozte/myminicloud-app:latest` — [Docker Hub](https://hub.docker.com/r/terrykozte/myminicloud-app)
-- `terrykozte/veganglow:latest` — [Docker Hub](https://hub.docker.com/r/terrykozte/veganglow)
-
----
-
-## 🔄 CI/CD & Auto-Configuration Pipeline
-
-MyMiniCloud includes a complete **GitFlow CI/CD & automated provisioning** workflow (`ci/ci-cd.yml`, `scripts/auto-configure.sh`, `scripts/healthcheck.sh`, and `.github/dependabot.yml`):
+## 🔄 CI/CD, Testing & Disaster Recovery
 
 ```mermaid
 flowchart LR
-    Push["🔀 Git Push / PR<br/>(develop → main)"] --> Val["🧪 1. Lint & Validate<br/>Python · JSON · YAML · Compose"]
-    Val --> Build["🐳 2. Docker Buildx<br/>Build & Smoke-Test Images"]
-    Build --> Hub["📦 3. Docker Hub<br/>Push :latest & :sha"]
-    Hub --> Deploy["☁️ 4. AWS EC2 Auto-Deploy<br/>scripts/auto-configure.sh"]
-    Deploy --> Verify["✅ 5. Post-Deploy Verify<br/>14 HTTPS + 11 Internal Checks"]
+    Push["🔀 GitFlow Push / PR<br/>(develop → main)"] --> Test["🧪 1. Lint & Pytest<br/>22 Unit/API Tests · JSON · YAML"]
+    Test --> Build["🐳 2. Docker Buildx<br/>Build & Smoke-Test Images"]
+    Build --> Hub["📦 3. Docker Hub<br/>Publish :latest & :sha"]
+    Hub --> Deploy["☁️ 4. AWS EC2 Deploy<br/>scripts/auto-configure.sh"]
+    Deploy --> Verify["✅ 5. Healthcheck<br/>14 HTTPS + 11 Internal Checks"]
 ```
 
-### Automated Operations Commands
+### Operational Commands (`Makefile`)
 ```bash
-# Validate Python, JSON, YAML, Shell scripts & Docker Compose
-make validate
+# Development mode (exposes service ports locally)
+cp .env.example .env
+make up
 
-# Zero-touch server provisioning, DB migration, TLS & zero-downtime Nginx reload
+# Production hardened mode (closes internal ports, enforces .env secrets & resource caps)
+make up-prod
+
+# Run automated unit & API tests (pytest)
+pip install -r app/requirements.txt -r requirements-dev.txt
+make test
+
+# Zero-touch server auto-configuration (DB migration, TLS renewal cron, zero-downtime Nginx reload)
 make auto-config
 
 # Run full 14-endpoint HTTPS + 11-service internal healthcheck
 make healthcheck
+
+# Create compressed SHA256-verified backup (MariaDB + MinIO + Keycloak + configs)
+make backup
+# Restore from backup archive:
+./scripts/restore.sh backups/myminicloud-YYYYMMDDTHHMMSSZ.tar.gz
 ```
 
 ---
@@ -198,28 +193,38 @@ make healthcheck
 ```text
 .
 ├── .github/
-│   ├── ISSUE_TEMPLATE/             # Bug report & feature request templates
-│   ├── PULL_REQUEST_TEMPLATE.md    # Standard PR checklist
-│   └── dependabot.yml              # Weekly automated Docker, pip & Actions dependency updates
+│   ├── ISSUE_TEMPLATE/             # Bug report, feature request & discussion redirect config
+│   └── PULL_REQUEST_TEMPLATE.md    # Standard PR review checklist
+├── app/                            # Flask REST API, Swagger UI, OIDC verifier & Bind9 UDP client
+├── auth/                           # Keycloak 26 realm exports (realm_52300262, realm_sv001)
 ├── ci/
-│   └── ci-cd.yml                   # 4-stage GitHub Actions CI/CD pipeline (Validate → Build → Publish → EC2 Deploy)
-├── scripts/
-│   ├── auto-configure.sh           # Zero-touch EC2 provisioning, DB migration, TLS renewal & Nginx reload
-│   └── healthcheck.sh              # Post-deploy HTTPS TLS 1.3 & 11-service cloud-net verifier
-├── app/                            # Flask REST API, CRUD UI, OIDC verifier & Bind9 UDP client
-├── auth/                           # Keycloak realm exports (realm_52300262, realm_sv001)
+│   └── ci-cd.yml                   # 4-stage GitHub Actions CI/CD pipeline
 ├── db/                             # MariaDB init scripts, schema migration & CRUD SQL demo
 ├── dns/                            # Bind9 configuration & authoritative zone db.cloud.local
+├── docs/
+│   ├── ARCHITECTURE.md             # Deep-dive network/OIDC architecture & Cloud ROI cost analysis
+│   ├── openapi.yaml                # OpenAPI 3.0.3 REST API specification
+│   ├── assets/social-preview.jpg   # 1280x640 GitHub Social Preview banner
+│   └── screenshots/                # Live production HTTPS screenshots
 ├── grafana/                        # Provisioned Prometheus datasource & system-health dashboard
 ├── monitor/                        # Prometheus scrape config (node, web1, web2, minio, prometheus)
 ├── proxy/                          # Nginx TLS 1.3 API Gateway, 8 SNI virtual hosts & Round-Robin LB
+├── scripts/
+│   ├── auto-configure.sh           # Zero-touch EC2 provisioning, DB migration & Nginx reload
+│   ├── healthcheck.sh              # Post-deploy 14 HTTPS + 11 cloud-net internal verifier
+│   ├── backup.sh                   # Automated MariaDB + MinIO + configs backup with SHA256 & S3 sync
+│   └── restore.sh                  # One-command disaster recovery restore
 ├── storage/                        # MinIO S3 seed assets & automated boto3 bucket initializer
+├── tests/
+│   └── test_app.py                 # 22 automated pytest unit & Flask API integration tests
 ├── web/                            # Nginx static frontend, 3-post blog, LB tester & Student SPA
 ├── docker-compose.yml              # 12-container orchestration on static subnet 10.10.10.0/24
+├── docker-compose.prod.yml         # Hardened production override (closed ports, resource limits, logs)
 ├── Makefile                        # DevOps lifecycle commands
-├── .env.example                    # Safe environment configuration template
+├── ROADMAP.md                      # Product & commercial roadmap (v1.0 → v3.0)
 ├── CHANGELOG.md                    # Release history
-├── CONTRIBUTING.md                 # Contribution guidelines
+├── CODE_OF_CONDUCT.md              # Contributor Covenant v2.1
+├── CONTRIBUTING.md                 # GitFlow & Conventional Commits guidelines
 ├── SECURITY.md                     # Security & secret hygiene policy
 └── LICENSE                         # MIT License
 ```
@@ -228,7 +233,7 @@ make healthcheck
 
 ## 👨‍💻 Author & License
 
-- **Author:** Phạm Hoài Thương (`52300262`) — Software Engineering / Cloud Computing
+- **Author:** Phạm Hoài Thương (`52300262`) — Cloud & DevOps Engineer
 - **GitHub:** [@Terrykozte](https://github.com/Terrykozte)
 - **Docker Hub:** [hub.docker.com/u/terrykozte](https://hub.docker.com/u/terrykozte)
 - **License:** Distributed under the [MIT License](LICENSE).

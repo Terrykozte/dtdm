@@ -11,9 +11,10 @@ keys-backup.*
 credentials*
 proxy/certs/
 
-# Object storage runtime data
+# Object storage & backup archives
 storage/data/*
 !storage/data/.gitkeep
+backups/
 
 # Python / Node / Logs / Temp
 *.log
