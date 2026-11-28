@@ -8,6 +8,6 @@ Briefly describe the changes introduced by this pull request.
 - [ ] CI / DevOps (`ci`, `chore`)
 
 ## Checklist
-- [ ] Verified locally (`make validate`)
+- [ ] Verified locally (`make validate` & `make test` with 0 deprecation warnings)
 - [ ] No secrets, private keys, or `.env` files committed
-- [ ] Documentation / README updated if applicable
+- [ ] Documentation / README / CHANGELOG updated if applicable
