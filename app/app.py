@@ -1845,7 +1845,7 @@ def render_backend_dashboard_html():
 (function() {{
   const BASE = window.location.pathname.replace(/\\/+$/, '');
   const isHttps = window.location.protocol === 'https:';
-  const baseHost = window.location.hostname.replace(/^api\./, '') || 'localhost';
+  const baseHost = window.location.hostname.replace(/^api\\./, '') || 'localhost';
   const rootUrl = window.location.protocol + '//' + baseHost + '/';
   document.getElementById('lnk-portal').href = rootUrl;
   document.getElementById('lnk-crud').href = BASE + '/students-db';
