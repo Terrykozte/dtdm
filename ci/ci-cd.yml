@@ -29,10 +29,17 @@ jobs:
           python -m py_compile app/app.py
           python -m py_compile storage/seed/init_minio.py
 
-      - name: Validate Shell Scripts (auto-configure & healthcheck)
+      - name: Run Automated Unit & API Test Suite (pytest)
+        run: |
+          pip install --quiet -r app/requirements.txt -r requirements-dev.txt
+          pytest -v
+
+      - name: Validate Shell Scripts (auto-configure, healthcheck, backup, restore)
         run: |
           bash -n scripts/auto-configure.sh
           bash -n scripts/healthcheck.sh
+          bash -n scripts/backup.sh
+          bash -n scripts/restore.sh
 
       - name: Validate JSON Configurations (Students, Keycloak Realms, Grafana)
         run: |
