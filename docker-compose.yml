@@ -235,9 +235,10 @@ services:
       - web-frontend-server2
       - application-backend-server
       - authentication-identity-server
-    ports: ["80:80"]
+    ports: ["80:80", "443:443"]
     volumes:
       - ./proxy/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./proxy/certs:/etc/letsencrypt:ro
     networks:
       cloud-net:
         ipv4_address: 10.10.10.80

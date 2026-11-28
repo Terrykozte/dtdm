@@ -1,21 +1,30 @@
-# Security & Credentials - TUYET DOI KHONG PUSH
-keys-backup.txt
+# Security & Credentials - NEVER COMMIT
+keys-backup.*
 *.local*
 *.pem
 *.key
+*.crt
+*.csr
 *.env
+!.env.example
 *.env.*
 credentials*
+proxy/certs/
 
-# Object storage data & minio runtime
+# Object storage runtime data
 storage/data/*
 !storage/data/.gitkeep
 
-# Logs & temp
+# Python / Node / Logs / Temp
 *.log
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+node_modules/
 
-# OS files
+# OS & Editor files
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

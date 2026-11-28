@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="MyMiniCloud – hệ thống điện toán đám mây mini gồm 9 máy chủ chạy bằng Docker">
   <title>MyMiniCloud – Home</title>
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=2">
 </head>
 <body>
   <header class="site-header">
@@ -13,8 +13,11 @@
       <a class="logo" href="/"><span class="dot"></span><span class="grad">MyMiniCloud</span></a>
       <nav class="nav">
         <a href="/" class="active">Trang chủ</a>
+        <a href="/students.html">Quản lý SV</a>
         <a href="/blog/">Blog</a>
         <a href="/lb-test.html">LB Test</a>
+        <a href="/api/#verify">Kiểm thử 9 Server</a>
+        <a href="/shop/" target="_blank" rel="noopener">VeganGlow</a>
       </nav>
     </div>
   </header>
@@ -25,16 +28,29 @@
         <div>
           <span class="badge" id="whoami">Phục vụ bởi: đang kiểm tra…</span>
           <h1>MyMiniCloud – Home</h1>
-          <p>Chào mừng bạn đến với <strong>MyMiniCloud</strong> – một hệ thống điện toán đám mây thu nhỏ gồm
-            9 máy chủ chạy trong các container Docker, kết nối với nhau qua mạng <code>cloud-net</code>.
-            Hệ thống mô phỏng đầy đủ các thành phần của một đám mây thực tế: web, ứng dụng, cơ sở dữ liệu,
-            xác thực, lưu trữ đối tượng, DNS nội bộ, giám sát và cân bằng tải.</p>
+          <p>Chào mừng bạn đến với <strong>MyMiniCloud</strong> – hệ thống điện toán đám mây thu nhỏ gồm
+            <strong>9 loại máy chủ cốt lõi (12 container Docker)</strong> kết nối qua mạng <code>cloud-net</code>:
+            Web + 3 Blog, VeganGlow Next.js 16, Quản lý Sinh viên Full-Stack (MariaDB CRUD + JSON), Flask API,
+            Keycloak SSO (<code>sv01</code>, <code>sv02</code>), MinIO S3, Bind9 DNS, Prometheus, Grafana và Cân bằng tải Round-Robin.</p>
           <div class="btn-row">
-            <a class="btn btn-primary" href="/blog/">📝 Đọc Blog cá nhân →</a>
-            <a class="btn btn-ghost" href="/lb-test.html">⚖️ Kiểm thử cân bằng tải</a>
+            <a class="btn btn-primary" style="background:linear-gradient(135deg,#059669,#0284c7);" href="/students.html">🎓 Quản lý SV (CRUD + JSON) →</a>
+            <a class="btn btn-primary" href="/api/#verify">✅ Kiểm thử 9 Server (GUI)</a>
+            <a class="btn btn-ghost" href="/blog/">📝 3 Bài Blog</a>
+            <a class="btn btn-ghost" href="/lb-test.html">⚖️ Cân bằng tải</a>
+            <a class="btn btn-ghost" href="/prom-graph" target="_blank" rel="noopener">📈 Prometheus Full Graph</a>
+            <a class="btn btn-ghost" href="/shop/" target="_blank" rel="noopener">🌿 VeganGlow</a>
           </div>
         </div>
         <img src="/blog/images/hero.svg" alt="Minh họa đám mây và các nút mạng của MyMiniCloud" width="800" height="450">
+      </section>
+
+      <!-- Live System Status Bar -->
+      <section id="live-status-bar" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;border-radius:14px;background:rgba(15,23,42,.72);border:1px solid rgba(255,255,255,.12);">
+        <strong style="font-size:.9rem;color:#e2e8f0;margin-right:4px;">📡 Trạng thái hệ thống:</strong>
+        <span class="badge" id="st-gw">API Gateway: kiểm tra…</span>
+        <span class="badge" id="st-api">Backend + MariaDB: kiểm tra…</span>
+        <span class="badge" id="st-kc">Keycloak SSO: sv01 · sv02</span>
+        <span class="badge" id="st-lb">Load Balancer: Web1 ↔ Web2</span>
       </section>
 
       <h2 class="section-title">Bài viết mới</h2>
@@ -51,36 +67,43 @@
 
       <div class="grid">
         <article class="card">
-          <h3><span class="icon">🌐</span> Web Frontend</h3>
-          <p>Nginx phục vụ trang web tĩnh và blog cá nhân.</p>
-          <div class="links"><a data-href="http://HOST:8080/">http://HOST:8080/</a></div>
+          <h3><span class="icon">🌐</span> Web Frontend (HTTPS)</h3>
+          <p>Nginx phục vụ trang web tĩnh và blog cá nhân có mã hóa TLS/SSL.</p>
+          <div class="links">
+            <a data-https="https://HOST/" data-href="http://HOST:8080/">🔒 https://HOST/</a>
+            <a href="/blog/">📝 Blog cá nhân (3 bài viết)</a>
+          </div>
         </article>
 
         <article class="card">
           <h3><span class="icon">🌿</span> VeganGlow Storefront</h3>
           <p>Ứng dụng thương mại điện tử Next.js 16 (image: <code>terrykozte/veganglow:latest</code> trên Docker Hub).</p>
           <div class="links">
-            <a data-href="http://HOST/shop/">http://HOST/shop/</a>
-            <a data-href="http://HOST:3001">http://HOST:3001</a> <span class="muted">(truy cập trực tiếp)</span>
+            <a data-https="https://veganglow.HOST/" data-href="http://HOST/shop/">🔒 VeganGlow HTTPS (veganglow.HOST)</a>
+            <a data-https="https://HOST/shop/" data-href="http://HOST:3001">🛒 Mở qua Gateway (/shop/)</a>
           </div>
         </article>
 
         <article class="card">
-          <h3><span class="icon">⚙️</span> Application Backend</h3>
-          <p>Ứng dụng Flask cung cấp REST API cho hệ thống.</p>
+          <h3><span class="icon">⚙️</span> Application Backend (API)</h3>
+          <p>Ứng dụng Flask REST API cung cấp toàn bộ endpoint JSON, CRUD, DNS, OIDC JWT &amp; Kiểm thử 1-Click.</p>
           <div class="links">
-            <a data-href="http://HOST/api/hello">http://HOST/api/hello</a>
-            <a data-href="http://HOST:8085/hello">http://HOST:8085/hello</a> <span class="muted">(truy cập trực tiếp)</span>
+            <a data-https="https://HOST/api/" data-href="http://HOST/api/">🖥️ Backend Control Panel (5 Tab GUI)</a>
+            <a data-https="https://HOST/api/#verify" data-href="http://HOST/api/#verify">✅ Kiểm thử tự động 9 Server &amp; 10 Mở rộng</a>
+            <a data-https="https://HOST/api/hello" data-href="http://HOST/api/hello">⚡ /api/hello (Cơ bản)</a>
+            <a data-https="https://HOST/api/health" data-href="http://HOST/api/health">🟢 /api/health (Trạng thái DB)</a>
+            <a data-https="https://api.HOST/" data-href="http://HOST:8085/">🔒 Backend HTTPS riêng (api.HOST)</a>
           </div>
         </article>
 
         <article class="card">
-          <h3><span class="icon">🎓</span> Student API &amp; DB API</h3>
-          <p>API danh sách sinh viên (JSON) và API đọc dữ liệu từ MariaDB.</p>
+          <h3><span class="icon">🎓</span> Student Management &amp; API</h3>
+          <p>Frontend CRUD đầy đủ (Thêm/Sửa/Xóa/Lọc/Xuất CSV), danh sách JSON &amp; API Playground.</p>
           <div class="links">
-            <a data-href="http://HOST/api/student">http://HOST/api/student</a>
-            <a data-href="http://HOST/student/">http://HOST/student/</a>
-            <a data-href="http://HOST/api/students-db">http://HOST/api/students-db</a>
+            <a href="/students.html">🎓 Trung tâm Quản lý SV (CRUD + JSON + API)</a>
+            <a data-https="https://HOST/api/students-db" data-href="http://HOST/api/students-db">🗄️ Trang Quản lý MariaDB (/api/students-db)</a>
+            <a data-https="https://HOST/student/" data-href="http://HOST/student/">📄 Danh sách 5 SV (/student/)</a>
+            <a data-https="https://HOST/api/student?format=json" data-href="http://HOST/api/student?format=json">｛ ｝ JSON thô (/api/student?format=json)</a>
           </div>
         </article>
 
@@ -88,87 +111,75 @@
           <h3><span class="icon">🗄️</span> Database (MariaDB)</h3>
           <p>CSDL quan hệ MariaDB 11 (cổng 3306), kết nối trực tiếp với Backend.</p>
           <div class="links">
-            <a data-href="http://HOST/api/students-db">📊 Xem bảng sinh viên (studentdb)</a>
-            <a data-href="http://HOST/api/notes">📝 Xem bảng ghi chú (minicloud)</a>
-            <span style="display:inline-block;margin-top:6px;font-size:0.85rem;color:#16a34a;font-weight:600">🟢 Đã liên kết MariaDB (port 3306)</span>
+            <a href="/students.html">🎓 Mở Trang Quản lý Sinh viên (CRUD) →</a>
+            <a data-https="https://HOST/api/students-db/stats" data-href="http://HOST/api/students-db/stats">📈 Thống kê KPI JSON (/stats)</a>
+            <a data-https="https://HOST/api/students-db/export?format=csv" data-href="http://HOST/api/students-db/export?format=csv">📥 Xuất danh sách Excel (.csv)</a>
+            <a data-https="https://HOST/api/notes" data-href="http://HOST/api/notes">📝 Xem bảng ghi chú (minicloud.notes)</a>
+            <span style="display:inline-block;margin-top:6px;font-size:0.85rem;color:#34d399;font-weight:600">🟢 Đã liên kết MariaDB (port 3306)</span>
           </div>
         </article>
 
         <article class="card">
           <h3><span class="icon">🔐</span> Authentication (Keycloak)</h3>
-          <p>Quản lý định danh, đăng nhập và phân quyền người dùng.</p>
+          <p>Quản lý định danh SSO, Realm <code>realm_52300262</code> &amp; <code>realm_sv001</code>, cấp JWT.</p>
           <div class="links">
-            <a data-href="http://HOST:8081/auth/">http://HOST:8081/auth/</a>
-            <span class="muted">Tài khoản: <code>admin/admin</code></span>
+            <a data-https="https://keycloak.HOST/auth/admin/" data-href="http://HOST:8081/auth/admin/">🔒 Keycloak Admin Console (HTTPS)</a>
+            <a data-https="https://keycloak.HOST/auth/realms/realm_52300262/account/" data-href="http://HOST:8081/auth/realms/realm_52300262/account/">👤 Đăng nhập SSO User (sv01 / sv02)</a>
+            <a data-https="https://HOST/api/#oidc" data-href="http://HOST/api/#oidc">🔑 Test JWT RS256 &amp; /secure (401 → 200 GUI)</a>
+            <span class="muted">Admin: <code>admin / admin</code> · Users: <code>sv01 / sv01@123</code> · <code>sv02 / sv02@123</code></span>
           </div>
         </article>
 
         <article class="card">
-          <h3><span class="icon">🪣</span> Object Storage (MinIO)</h3>
-          <p>Lưu trữ đối tượng tương thích S3 cho ảnh và tệp tin.</p>
+          <h3><span class="icon">🪣</span> Object Storage (MinIO S3)</h3>
+          <p>Lưu trữ đối tượng S3 với 3 bucket: <code>demo</code>, <code>profile-pics</code>, <code>documents</code>.</p>
           <div class="links">
-            <a data-href="http://HOST:9001">Console: http://HOST:9001</a>
-            <span class="muted">Tài khoản: <code>minioadmin/minioadmin</code></span>
-            <a data-href="http://HOST:9000/profile-pics/avatar.jpg">http://HOST:9000/profile-pics/avatar.jpg</a>
+            <a data-https="https://minio.HOST/" data-href="http://HOST:9001/">🔒 MinIO Console HTTPS (minio.HOST)</a>
+            <span class="muted">Tài khoản: <code>minioadmin / minioadmin</code></span>
+            <a data-https="https://s3.HOST/profile-pics/avatar.jpg" data-href="http://HOST:9000/profile-pics/avatar.jpg">🖼️ Ảnh Public HTTPS: avatar.jpg</a>
+            <a data-https="https://s3.HOST/documents/BaoCao.pdf" data-href="http://HOST:9000/documents/BaoCao.pdf">📕 PDF Public HTTPS: BaoCao.pdf</a>
           </div>
         </article>
 
         <article class="card">
           <h3><span class="icon">🧭</span> Internal DNS (Bind9)</h3>
-          <p>Phân giải tên miền nội bộ cho các dịch vụ.</p>
-          <div class="links"><span><code>UDP 1053, zone cloud.local</code></span></div>
+          <p>Phân giải tên miền nội bộ vùng <code>*.cloud.local</code> (13 bản ghi A &amp; CNAME trên IP tĩnh).</p>
+          <div class="links">
+            <a data-https="https://HOST/api/#dns" data-href="http://HOST/api/#dns">🧭 Mở Giao Diện Test DNS Bind9 (1-Click) →</a>
+            <span class="muted"><code>UDP/TCP 1053 · 10.10.10.53 · zone cloud.local</code></span>
+          </div>
         </article>
 
         <article class="card">
           <h3><span class="icon">📈</span> Monitoring (Prometheus)</h3>
-          <p>Thu thập số liệu (metrics) từ các máy chủ trong hệ thống.</p>
-          <div class="links"><a data-href="http://HOST:9090/targets">http://HOST:9090/targets</a></div>
+          <p>Thu thập số liệu (metrics) từ Node Exporter, MinIO &amp; cụm Web (5/5 UP).</p>
+          <div class="links">
+            <a data-https="https://HOST/prom-one" data-href="http://HOST/prom-one">📈 1 Graph Tổng Hợp 6 Chỉ Số (CPU/RAM/Disk/UP/MinIO)</a>
+            <a data-https="https://HOST/prom-graph" data-href="http://HOST/prom-graph">📊 Full 5 Biểu Đồ Prometheus Đầy Đủ (1-Click)</a>
+            <a data-https="https://prometheus.HOST/targets" data-href="http://HOST:9090/targets">🟢 Targets HTTPS (5/5 UP)</a>
+          </div>
         </article>
 
         <article class="card">
-          <h3><span class="icon">📊</span> Grafana</h3>
-          <p>Trực quan hóa số liệu giám sát bằng dashboard.</p>
+          <h3><span class="icon">📊</span> Grafana Dashboard</h3>
+          <p>Trực quan hóa CPU, RAM, Network thời gian thực từ Prometheus.</p>
           <div class="links">
-            <a data-href="http://HOST:3000">http://HOST:3000</a>
-            <span class="muted">Tài khoản: <code>admin/admin</code></span>
+            <a data-https="https://grafana.HOST/d/system-health-52300262/system-health-of-52300262" data-href="http://HOST:3000/d/system-health-52300262/system-health-of-52300262">🔒 System Health of 52300262 (HTTPS)</a>
+            <a data-https="https://grafana.HOST/" data-href="http://HOST:3000/">🌐 Grafana Home HTTPS</a>
+            <span class="muted">Tài khoản: <code>admin / admin</code></span>
           </div>
         </article>
 
         <article class="card">
           <h3><span class="icon">⚖️</span> API Gateway / Load Balancer</h3>
-          <p>Nginx reverse proxy, định tuyến API và cân bằng tải Round Robin.</p>
+          <p>Nginx Reverse Proxy HTTPS (TLS 1.3 Let's Encrypt) &amp; Cân bằng tải Round-Robin.</p>
           <div class="links">
-            <a data-href="http://HOST/">http://HOST/</a>
-            <a data-href="http://HOST/lb-test.html">http://HOST/lb-test.html</a>
+            <a data-https="https://HOST/lb-test.html" data-href="http://HOST/lb-test.html">⚖️ Test Round-Robin (/lb-test.html)</a>
+            <a data-https="https://HOST/whoami" data-href="http://HOST/whoami">🔄 Test F5 luân phiên (/whoami)</a>
+            <a data-https="https://HOST/gateway-health" data-href="http://HOST/gateway-health">🟢 Gateway Health (/gateway-health)</a>
           </div>
         </article>
       </div>
-
-      <section style="margin-top:40px;background:#fff;border-radius:12px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,0.06);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-          <h2 style="margin:0;font-size:1.3rem;color:#1e293b;">🗄️ Dữ Liệu Trực Tiếp Từ MariaDB Server (Port 3306)</h2>
-          <span style="background:#dcfce7;color:#15803d;padding:4px 12px;border-radius:999px;font-size:0.85rem;font-weight:600;">● Kết nối Database: HOẠT ĐỘNG</span>
-        </div>
-        <p style="color:#64748b;font-size:0.95rem;margin-bottom:16px;">
-          Dữ liệu bảng <code>students</code> trong CSDL <code>studentdb</code> được App Server truy vấn SQL trực tiếp từ container <code>relational-database-server</code> qua Docker network nội bộ (port 3306).
-        </p>
-        <div id="db-table-wrapper" style="overflow-x:auto;">
-          <table style="width:100%;border-collapse:collapse;text-align:left;">
-            <thead>
-              <tr style="background:#16a34a;color:#fff;">
-                <th style="padding:10px 14px;">ID</th>
-                <th style="padding:10px 14px;">Mã Sinh Viên</th>
-                <th style="padding:10px 14px;">Họ và Tên</th>
-                <th style="padding:10px 14px;">Ngày Sinh</th>
-                <th style="padding:10px 14px;">Chuyên Ngành</th>
-              </tr>
-            </thead>
-            <tbody id="db-student-rows">
-              <tr><td colspan="5" style="padding:16px;text-align:center;color:#64748b;">Đang tải dữ liệu từ MariaDB...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
     </div>
   </main>
 
@@ -179,14 +190,16 @@
   <script>
     (function () {
       var host = window.location.hostname || 'localhost';
-      document.getElementById('host-label').textContent = host;
+      var isHttps = window.location.protocol === 'https:';
+      document.getElementById('host-label').textContent = (isHttps ? '🔒 https://' : 'http://') + host;
       var links = document.querySelectorAll('a[data-href]');
       for (var i = 0; i < links.length; i++) {
-        var url = links[i].getAttribute('data-href').replace('HOST', host);
+        var tpl = (isHttps && links[i].getAttribute('data-https')) ? links[i].getAttribute('data-https') : links[i].getAttribute('data-href');
+        var url = tpl.replace(/HOST/g, host);
         links[i].href = url;
         links[i].target = '_blank';
         links[i].rel = 'noopener';
-        links[i].textContent = links[i].textContent.replace('HOST', host);
+        links[i].textContent = links[i].textContent.replace(/HOST/g, host);
       }
 
       var badge = document.getElementById('whoami');
@@ -202,34 +215,15 @@
           badge.classList.add('err');
         });
 
-      fetch('/api/students-db?format=json')
-        .then(function(r) { return r.json(); })
-        .then(function(data) {
-          var tbody = document.getElementById('db-student-rows');
-          if (Array.isArray(data) && data.length > 0) {
-            tbody.innerHTML = '';
-            data.forEach(function(s) {
-              var tr = document.createElement('tr');
-              tr.style.borderBottom = '1px solid #e2e8f0';
-              if (s.student_id === '52300262') {
-                tr.style.background = '#f0fdf4';
-                tr.style.fontWeight = 'bold';
-              }
-              tr.innerHTML = '<td style="padding:10px 14px;">' + s.id + '</td>' +
-                '<td style="padding:10px 14px;"><code>' + s.student_id + '</code></td>' +
-                '<td style="padding:10px 14px;">' + s.fullname + (s.student_id === '52300262' ? ' <span style="background:#22c55e;color:#fff;font-size:0.75rem;padding:2px 8px;border-radius:4px;">Bạn</span>' : '') + '</td>' +
-                '<td style="padding:10px 14px;">' + (s.dob || '') + '</td>' +
-                '<td style="padding:10px 14px;">' + (s.major || '') + '</td>';
-              tbody.appendChild(tr);
-            });
-          }
-        })
-        .catch(function(err) {
-          var tbody = document.getElementById('db-student-rows');
-          if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="5" style="padding:16px;text-align:center;color:#ef4444;">Không thể tải dữ liệu từ MariaDB: ' + err.message + '</td></tr>';
-          }
-        });
+      fetch('/gateway-health', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function () { document.getElementById('st-gw').textContent = isHttps ? 'API Gateway: 🔒 HTTPS TLS 1.3' : 'API Gateway: UP (Port 80)'; })
+        .catch(function () { var e = document.getElementById('st-gw'); e.textContent = 'API Gateway: Lỗi'; e.classList.add('err'); });
+
+      fetch('/api/health', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function (d) { document.getElementById('st-api').textContent = 'Flask API + MariaDB: ' + (d.database === 'connected' ? 'CONNECTED' : 'OK'); })
+        .catch(function () { var e = document.getElementById('st-api'); e.textContent = 'Backend API: Lỗi'; e.classList.add('err'); });
     })();
   </script>
 </body>
