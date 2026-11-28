@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hệ thống Quản lý Sinh viên Full-Stack (Flask REST API + MariaDB 11) trên MyMiniCloud">
+  <title>Quản Lý Sinh Viên – MyMiniCloud</title>
+  <link rel="stylesheet" href="/assets/style.css?v=2">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="/"><span class="dot"></span><span class="grad">MyMiniCloud</span></a>
+      <nav class="nav">
+        <a href="/">Trang chủ</a>
+        <a href="/students.html" class="active">Quản lý SV</a>
+        <a href="/blog/">Blog</a>
+        <a href="/lb-test.html">LB Test</a>
+        <a href="/api/#verify">Kiểm thử 9 Server</a>
+        <a href="/shop/" target="_blank" rel="noopener">VeganGlow</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumb"><a href="/">Trang chủ</a> / Quản lý Sinh viên</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px">
+        <div>
+          <h1 style="margin:0 0 6px;font-size:clamp(1.6rem,3.2vw,2.2rem)">🎓 Trung Tâm Quản Lý Sinh Viên</h1>
+          <p class="muted" style="margin:0">Tích hợp trọn bộ Backend (Flask REST API + MariaDB 11) và Frontend (CRUD, tìm kiếm, lọc, thống kê, nhập/xuất CSV &amp; JSON).</p>
+        </div>
+        <span class="badge" id="whoami">Phục vụ bởi: đang kiểm tra…</span>
+      </div>
+
+      <div class="sm-tabs" role="tablist">
+        <button class="sm-tab active" data-tab="tab-db" type="button">🗄️ Quản lý MariaDB (CRUD đầy đủ)</button>
+        <button class="sm-tab" data-tab="tab-json" type="button">📄 Danh sách JSON (students.json)</button>
+        <button class="sm-tab" data-tab="tab-api" type="button">⚡ Kiểm thử REST API Playground</button>
+      </div>
+
+      <!-- TAB 1: Full MariaDB CRUD -->
+      <section class="sm-tab-pane active" id="tab-db">
+        <div id="student-manager-full"></div>
+      </section>
+
+      <!-- TAB 2: Static JSON API (/api/student) -->
+      <section class="sm-tab-pane" id="tab-json">
+        <div class="sm-panel" id="json-student-panel">
+          <div class="sm-header">
+            <div>
+              <h2>📄 Danh sách Sinh viên Tĩnh (<code>students.json</code>)</h2>
+              <p class="sm-desc">Đọc trực tiếp từ endpoint <code>GET /api/student?format=json</code> (Yêu cầu Mở rộng 2 &amp; 9).</p>
+            </div>
+            <div class="sm-head-right">
+              <button class="sm-btn sm-btn-info" id="btn-reload-json" type="button">🔄 Tải lại</button>
+              <a class="sm-btn" id="link-raw-json" href="/api/student?format=json" target="_blank" rel="noopener">{ } Mở JSON gốc</a>
+            </div>
+          </div>
+          <div class="sm-table-wrap">
+            <table class="sm-table" style="min-width:600px">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Mã SV</th>
+                  <th>Họ và Tên</th>
+                  <th>Chuyên ngành</th>
+                  <th>GPA</th>
+                </tr>
+              </thead>
+              <tbody id="json-tbody">
+                <tr><td colspan="5" style="text-align:center;padding:24px;color:var(--sm-muted)">Đang tải dữ liệu...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REST API Playground -->
+      <section class="sm-tab-pane" id="tab-api">
+        <div class="sm-panel">
+          <div class="sm-header">
+            <div>
+              <h2>⚡ Kiểm Thử Nhanh REST API Backend</h2>
+              <p class="sm-desc">Bấm vào từng endpoint bên dưới để kiểm tra trực tiếp phản hồi JSON và thời gian phản hồi từ container <code>application-backend-server</code>.</p>
+            </div>
+          </div>
+          <div class="sm-actions" style="margin-bottom:14px">
+            <button class="sm-btn sm-btn-primary" data-endpoint="/students-db?format=json" type="button">GET /students-db</button>
+            <button class="sm-btn sm-btn-info" data-endpoint="/students-db/stats" type="button">GET /students-db/stats</button>
+            <button class="sm-btn" data-endpoint="/student?format=json" type="button">GET /student</button>
+            <button class="sm-btn" data-endpoint="/notes" type="button">GET /notes</button>
+            <button class="sm-btn" data-endpoint="/health" type="button">GET /health</button>
+            <button class="sm-btn" data-endpoint="/hello" type="button">GET /hello</button>
+          </div>
+          <div id="api-meta" class="sm-desc" style="margin-bottom:10px">Chọn một endpoint để gửi request…</div>
+          <pre class="sm-code-box" id="api-output">// Kết quả JSON từ Backend Flask API sẽ hiển thị tại đây</pre>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© MyMiniCloud – Đồ án cuối kỳ Điện toán đám mây · Hệ thống Quản lý Sinh viên Full-Stack</div>
+  </footer>
+
+  <script src="/assets/students.js?v=2"></script>
+  <script>
+    (function () {
+      // 1. Mount full-featured MariaDB Student Manager
+      window.initStudentManager('student-manager-full', { fullMode: true, showFullPageLink: false });
+
+      // 2. Whoami badge
+      var badge = document.getElementById('whoami');
+      fetch('/whoami', { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(function (t) {
+          t = t.trim();
+          if (!t || t.length > 100 || t.indexOf('<') !== -1) throw new Error('invalid');
+          badge.textContent = 'Phục vụ bởi: ' + t;
+        })
+        .catch(function () {
+          badge.textContent = 'Phục vụ bởi: local preview';
+          badge.classList.add('err');
+        });
+
+      // 3. Tabs switching
+      var tabs = document.querySelectorAll('.sm-tab');
+      var panes = document.querySelectorAll('.sm-tab-pane');
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = btn.getAttribute('data-tab');
+          tabs.forEach(function (t) { t.classList.toggle('active', t === btn); });
+          panes.forEach(function (p) { p.classList.toggle('active', p.id === target); });
+          if (target === 'tab-json' && !window._jsonLoaded) loadJsonStudents();
+        });
+      });
+
+      // 4. Resolve backend base for JSON & Playground tabs
+      var port = window.location.port;
+      var host = window.location.hostname || 'localhost';
+      var apiRoot = (port === '8080' || port === '8082') ? (window.location.protocol + '//' + host + ':8085') : '/api';
+      document.getElementById('link-raw-json').href = apiRoot + '/student?format=json';
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+      }
+
+      async function loadJsonStudents() {
+        var tb = document.getElementById('json-tbody');
+        try {
+          var r = await fetch(apiRoot + '/student?format=json', { cache: 'no-store' });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          var list = await r.json();
+          window._jsonLoaded = true;
+          tb.innerHTML = list.map(function (s, idx) {
+            var isOwner = String(s.student_id || '') === '52300262';
+            var gpa = Number(s.gpa);
+            var gpaColor = gpa >= 3.6 ? '#10b981' : (gpa >= 3.2 ? '#38bdf8' : '#f59e0b');
+            return '<tr class="' + (isOwner ? 'sm-owner-row' : '') + '">' +
+              '<td><span class="sm-id-num">#' + esc(s.id) + '</span></td>' +
+              '<td><code>' + esc(s.student_id || s.id) + '</code></td>' +
+              '<td><strong style="color:var(--sm-text)">' + esc(s.name) + '</strong>' + (isOwner ? ' <span class="sm-owner-tag">Chủ dự án</span>' : '') + '</td>' +
+              '<td><span class="sm-pill sm-major-' + (idx % 6) + '">' + esc(s.major) + '</span></td>' +
+              '<td><strong style="color:' + gpaColor + '">' + (isNaN(gpa) ? esc(s.gpa) : gpa.toFixed(2)) + '</strong></td>' +
+              '</tr>';
+          }).join('');
+        } catch (err) {
+          tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#fb7185;padding:24px">Lỗi tải /student: ' + esc(err.message) + '</td></tr>';
+        }
+      }
+      document.getElementById('btn-reload-json').addEventListener('click', loadJsonStudents);
+
+      // 5. API Playground
+      document.querySelectorAll('[data-endpoint]').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          var ep = btn.getAttribute('data-endpoint');
+          var url = apiRoot + ep;
+          var metaEl = document.getElementById('api-meta');
+          var outEl = document.getElementById('api-output');
+          metaEl.textContent = 'Đang gửi GET ' + url + ' ...';
+          var t0 = performance.now();
+          try {
+            var r = await fetch(url, { cache: 'no-store' });
+            var ms = Math.round(performance.now() - t0);
+            var txt = await r.text();
+            var formatted = txt;
+            try { formatted = JSON.stringify(JSON.parse(txt), null, 2); } catch (e) {}
+            metaEl.innerHTML = 'Endpoint: <code>' + esc(url) + '</code> · HTTP <strong>' + r.status + '</strong> · Thời gian: <strong>' + ms + ' ms</strong>';
+            outEl.textContent = formatted;
+          } catch (err) {
+            metaEl.innerHTML = '<span style="color:#fb7185">Lỗi gửi request: ' + esc(err.message) + '</span>';
+            outEl.textContent = err.stack || err.message;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
