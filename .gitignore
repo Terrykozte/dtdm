@@ -9,6 +9,7 @@ keys-backup.*
 *.env.*
 !.env.example
 credentials*
+.aws/
 proxy/certs/
 
 # Object storage & backup archives

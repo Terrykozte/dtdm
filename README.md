@@ -6,11 +6,12 @@
 
 **Production-grade, self-hosted private cloud platform orchestrating 9 core cloud server layers (12 Docker containers) behind Let's Encrypt HTTPS TLS 1.3, Round-Robin Load Balancing, MariaDB 11 Student CRUD, Keycloak 26 OIDC SSO, MinIO S3, Bind9 Internal DNS, Prometheus, Grafana, OpenAPI Swagger & VeganGlow Next.js 16 — deployed live on AWS EC2 at ~90% lower cost than equivalent managed cloud services.**
 
-[![Production Status](https://img.shields.io/badge/Status-Live%20Production-10b981?style=flat&logo=statuspage&logoColor=white)](https://18-140-70-14.sslip.io/api/#verify)
+[![AWS Demo Status](https://img.shields.io/badge/AWS%20Live%20Demo-Paused%20(Cost%20Optimized)-f59e0b?style=flat&logo=amazonwebservices&logoColor=white)](#-quick-start--run-complete-demo-locally-no-aws-required)
+[![Local Demo](https://img.shields.io/badge/Local%20Demo-Docker%20Compose%20Ready-10b981?style=flat&logo=docker&logoColor=white)](#-quick-start--run-complete-demo-locally-no-aws-required)
 [![Tests](https://img.shields.io/badge/Tests-31%20Pytest%20Passing-22c55e?style=flat&logo=pytest&logoColor=white)](tests/test_app.py)
 [![Security](https://img.shields.io/badge/Security-OWASP%20Headers%20%2B%20Gunicorn%20Non--Root-0284c7?style=flat&logo=owasp&logoColor=white)](SECURITY.md)
-[![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0.3%20Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](https://18-140-70-14.sslip.io/api/docs)
-[![HTTPS TLS 1.3](https://img.shields.io/badge/HTTPS-Let's%20Encrypt%20TLS%201.3-059669?logo=letsencrypt&logoColor=white)](https://18-140-70-14.sslip.io/)
+[![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0.3%20Swagger-85EA2D?style=flat&logo=swagger&logoColor=black)](docs/openapi.yaml)
+[![HTTPS TLS 1.3](https://img.shields.io/badge/HTTPS-Let's%20Encrypt%20TLS%201.3-059669?logo=letsencrypt&logoColor=white)](proxy/nginx.conf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ![AWS EC2](https://img.shields.io/badge/AWS-EC2%20Singapore-FF9900?style=flat-square&logo=amazonwebservices&logoColor=white)
@@ -24,40 +25,35 @@
 ![Grafana](https://img.shields.io/badge/Grafana-Dashboards-F46800?style=flat-square&logo=grafana&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16%20VeganGlow-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 
-[🌐 Live HTTPS Portal](https://18-140-70-14.sslip.io/) · [🎓 Student CRUD](https://18-140-70-14.sslip.io/students.html) · [📘 Swagger API Docs](https://18-140-70-14.sslip.io/api/docs) · [📊 Grafana](https://grafana.18-140-70-14.sslip.io/d/system-health-52300262/system-health-of-52300262) · [🌿 VeganGlow](https://veganglow.18-140-70-14.sslip.io/) · [🏗️ Architecture & ROI](docs/ARCHITECTURE.md) · [🗺️ Roadmap](ROADMAP.md)
+[🚀 Run Local Demo](#-quick-start--run-complete-demo-locally-no-aws-required) · [📸 Screenshots](#-production-showcase-screenshots) · [📘 OpenAPI Spec](docs/openapi.yaml) · [🏗️ Architecture & ROI](docs/ARCHITECTURE.md) · [🔒 Security](SECURITY.md) · [🗺️ Roadmap](ROADMAP.md)
 
 </div>
 
+> [!NOTE]
+> **AWS Live Server Status (Cost Optimization):** The public AWS EC2 Singapore (`ap-southeast-1`) demo instance (`18-140-70-14.sslip.io`) has been **paused / decommissioned** after project completion to avoid ongoing cloud billing. All source code, Dockerfiles, configurations, automated tests, and screenshots are 100% preserved — follow the [Local Quick Start](#-quick-start--run-complete-demo-locally-no-aws-required) below to spin up the entire **12-container MyMiniCloud stack** locally in under 2 minutes.
+
 ---
 
-## 📸 Live Production Showcase
+## 📸 Production Showcase (Screenshots)
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <a href="https://18-140-70-14.sslip.io/">
-        <img src="docs/screenshots/01-portal-https.png" alt="MyMiniCloud HTTPS Portal" />
-      </a>
-      <br /><strong>🌐 MyMiniCloud Unified HTTPS Portal (TLS 1.3)</strong>
+      <img src="docs/screenshots/01-portal-https.png" alt="MyMiniCloud HTTPS Portal" />
+      <br /><strong>🌐 MyMiniCloud Unified Portal (TLS 1.3 / Local HTTP)</strong>
     </td>
     <td align="center" width="50%">
-      <a href="https://18-140-70-14.sslip.io/students.html">
-        <img src="docs/screenshots/02-student-crud.png" alt="Student Management CRUD UI" />
-      </a>
+      <img src="docs/screenshots/02-student-crud.png" alt="Student Management CRUD UI" />
       <br /><strong>🎓 Full-Stack Student Management (MariaDB 11 CRUD)</strong>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <a href="https://18-140-70-14.sslip.io/api/">
-        <img src="docs/screenshots/03-backend-console.png" alt="Backend 5-Tab Control Console" />
-      </a>
+      <img src="docs/screenshots/03-backend-console.png" alt="Backend 5-Tab Control Console" />
       <br /><strong>⚙️ 5-Tab Backend Console (REST · OIDC JWT · DNS · Verify)</strong>
     </td>
     <td align="center" width="50%">
-      <a href="https://veganglow.18-140-70-14.sslip.io/">
-        <img src="docs/screenshots/04-veganglow-store.png" alt="VeganGlow Next.js 16 Storefront" />
-      </a>
+      <img src="docs/screenshots/04-veganglow-store.png" alt="VeganGlow Next.js 16 Storefront" />
       <br /><strong>🌿 VeganGlow E-Commerce Storefront (Next.js 16)</strong>
     </td>
   </tr>
@@ -112,23 +108,61 @@ flowchart TB
 
 ---
 
-## 🌐 Live Production Endpoints (AWS EC2 — HTTPS)
+## 🚀 Quick Start — Run Complete Demo Locally (No AWS Required)
 
-All endpoints run behind trusted **Let's Encrypt TLS 1.3** certificates on `18.140.70.14`:
+> **Live AWS Server Notice:** The AWS EC2 Singapore (`ap-southeast-1`) demo server (`18-140-70-14.sslip.io`) has been temporarily paused to optimize cloud costs. You can reproduce the **entire 9-server (12-container) platform** locally on Windows, macOS, or Linux with **Docker Desktop / Docker Engine** in under 2 minutes — no TLS certificates or cloud account required.
 
-| Service | Production HTTPS URL | Highlights |
+### 1. Prerequisites
+- **Docker** & **Docker Compose v2** (`docker compose version`)
+- **4 GB+ free RAM** recommended (runs MariaDB 11, Keycloak 26, MinIO, Prometheus, Grafana, Bind9, Next.js 16, Flask/Gunicorn & Nginx)
+
+### 2. Clone & Launch the Full Stack
+```bash
+git clone https://github.com/Terrykozte/dtdm.git
+cd dtdm
+
+# Create local environment file from template (never commit .env)
+cp .env.example .env
+
+# Build and launch all 12 containers (Nginx automatically switches to local HTTP :80 mode when TLS certs are absent)
+docker compose up -d --build
+
+# Wait ~30-45 seconds for MariaDB & Keycloak initialization, then verify container status
+docker compose ps
+```
+
+### 3. Explore Every Service Locally
+
+| Service | Local Demo URL | Default Demo Credentials / Highlights |
 | :--- | :--- | :--- |
-| **MyMiniCloud Portal** | [https://18-140-70-14.sslip.io/](https://18-140-70-14.sslip.io/) | Unified service portal, live status bar, auto `301` HTTPS redirect |
-| **Student Management (CRUD)** | [https://18-140-70-14.sslip.io/students.html](https://18-140-70-14.sslip.io/students.html) | Full CRUD on MariaDB 11, KPI cards, Dark/Light theme, JSON & CSV export |
-| **Swagger OpenAPI 3.0 Docs** | [https://18-140-70-14.sslip.io/api/docs](https://18-140-70-14.sslip.io/api/docs) | Interactive Swagger UI + downloadable [openapi.yaml](docs/openapi.yaml) |
-| **Backend Console (5 Tabs)** | [https://18-140-70-14.sslip.io/api/](https://18-140-70-14.sslip.io/api/) | REST Playground, OIDC JWT Tester, MariaDB Viewer, Bind9 DNS GUI, System Verifier |
-| **Load Balancer Test** | [https://18-140-70-14.sslip.io/lb-test.html](https://18-140-70-14.sslip.io/lb-test.html) | 10-request Round-Robin visualizer with `X-Upstream` container IP telemetry |
-| **Technical Blog (3 Posts)** | [https://18-140-70-14.sslip.io/blog/](https://18-140-70-14.sslip.io/blog/) | Static Nginx blog with custom SVG illustrations |
-| **Keycloak Admin & SSO** | [https://keycloak.18-140-70-14.sslip.io/auth/admin/](https://keycloak.18-140-70-14.sslip.io/auth/admin/) | Realms `realm_52300262` & `realm_sv001`, OIDC client `flask-app` |
-| **MinIO S3 Console** | [https://minio.18-140-70-14.sslip.io/](https://minio.18-140-70-14.sslip.io/) | S3 buckets `demo`, `profile-pics`, `documents` + HTTPS public assets (`s3.*`) |
-| **Prometheus 1-Click Graphs** | [https://18-140-70-14.sslip.io/prom-graph](https://18-140-70-14.sslip.io/prom-graph) | Pre-loaded 5-panel live PromQL dashboard & [5/5 UP Targets](https://prometheus.18-140-70-14.sslip.io/targets) |
-| **Grafana Dashboard** | [https://grafana.18-140-70-14.sslip.io/d/system-health-52300262/system-health-of-52300262](https://grafana.18-140-70-14.sslip.io/d/system-health-52300262/system-health-of-52300262) | Real-time CPU, RAM, Network RX/TX, Load Average & Target status |
-| **VeganGlow Storefront** | [https://veganglow.18-140-70-14.sslip.io/](https://veganglow.18-140-70-14.sslip.io/) | Containerized Next.js 16 e-commerce storefront |
+| **MyMiniCloud Portal** | `http://localhost/` | Unified service portal behind Nginx Round-Robin LB |
+| **Student Management (CRUD)** | `http://localhost/students.html` | Full MariaDB 11 CRUD, KPI cards, Dark/Light theme, JSON & CSV export |
+| **Swagger OpenAPI 3.0 Docs** | `http://localhost/api/docs` | Interactive Swagger UI + [openapi.yaml](docs/openapi.yaml) (`v2.2.0`) |
+| **Backend Console (5 Tabs)** | `http://localhost/api/` | REST Playground, OIDC JWT Tester, MariaDB Viewer, Bind9 DNS GUI, System Verifier |
+| **Compliance Audit Logs** | `http://localhost/api/audit-logs` | Live CRUD mutation history persisted in `studentdb.audit_logs` |
+| **Load Balancer Test** | `http://localhost/lb-test.html` | 10-request Round-Robin visualizer (`Web1` ↔ `Web2`) with `X-Upstream` IP |
+| **Technical Blog (3 Posts)** | `http://localhost/blog/` | Static Nginx blog with custom SVG illustrations |
+| **Keycloak Admin & SSO** | `http://localhost:8081/auth/admin/` | Admin: `admin` / `admin` · Student SSO (`realm_52300262`): `sv01` / `sv01@123` |
+| **MinIO S3 Console** | `http://localhost:9001/` | `minioadmin` / `minioadmin` (buckets: `demo`, `profile-pics`, `documents`) |
+| **Prometheus Monitoring** | `http://localhost:9090/targets` | 5/5 active targets + 5 alerting rules (`http://localhost:9090/alerts`) |
+| **Grafana Dashboard** | `http://localhost:3000/` | `admin` / `admin` → Dashboard **System Health of 52300262** |
+| **VeganGlow Storefront** | `http://localhost:3001/` | Containerized Next.js 16 e-commerce storefront |
+
+### 4. Verify & Tear Down Locally
+```bash
+# Run the 11-service internal cloud-net verifier via API
+curl -s http://localhost/api/system-check
+
+# Run all 31 automated unit & API tests (zero deprecation warnings)
+pip install -r app/requirements.txt -r requirements-dev.txt
+pytest -v -W error::DeprecationWarning
+
+# Stop containers (preserve database volumes) or remove everything cleanly
+docker compose down        # keep data
+docker compose down -v     # full cleanup
+```
+
+> **Re-deploying to Cloud (AWS EC2 / VPS) with Let's Encrypt HTTPS TLS 1.3:** Run `sudo ./scripts/install.sh` on any Ubuntu server with ports `80`/`443` open. Nginx automatically switches to `proxy/nginx.conf` once Let's Encrypt certificates are issued.
 
 ---
 
@@ -212,7 +246,7 @@ make backup
 │   └── screenshots/                # Live production HTTPS screenshots
 ├── grafana/                        # Provisioned Prometheus datasource & system-health dashboard
 ├── monitor/                        # Prometheus scrape config & 5 alerting rules (alerts.yml)
-├── proxy/                          # Hardened OWASP Nginx TLS 1.3 Gateway, 8 SNI hosts & LB
+├── proxy/                          # Nginx TLS 1.3 Gateway (nginx.conf) & local HTTP demo (nginx.http.conf)
 ├── scripts/
 │   ├── install.sh                  # 1-Click Commercial Installer (random secrets, TLS, prod stack)
 │   ├── auto-configure.sh           # Zero-touch EC2 provisioning, DB migration & Nginx reload
